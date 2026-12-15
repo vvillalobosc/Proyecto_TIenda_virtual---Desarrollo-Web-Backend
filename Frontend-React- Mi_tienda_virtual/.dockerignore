@@ -1,0 +1,10 @@
+.env
+.env.*
+.git
+.vscode
+coverage
+dist
+dist-ssr
+node_modules
+*.local
+*.log

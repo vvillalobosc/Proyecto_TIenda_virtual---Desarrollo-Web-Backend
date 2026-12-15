@@ -1,21 +1,16 @@
-import { tesloApi } from '@/api/tesloApi';
-import type { AuthResponse } from '../interfaces/auth.response';
+import { tiendaApi } from "@/api/tiendaApi";
+import type { AuthResponse } from "../interfaces/auth.response";
 
 export const loginAction = async (
   email: string,
-  password: string
+  password: string,
+  turnstileToken: string,
 ): Promise<AuthResponse> => {
-  try {
-    const { data } = await tesloApi.post<AuthResponse>('/auth/login', {
-      email,
-      password,
-    });
+  const { data } = await tiendaApi.post<AuthResponse>("/auth/login", {
+    email,
+    password,
+    turnstileToken,
+  });
 
-    // console.log(data);
-
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
+  return data;
 };

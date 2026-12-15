@@ -1,17 +1,17 @@
-# Mi tienda virtual
+# K-LukStore
 
-Aplicacion web de comercio electronico compuesta por un frontend en React y un backend REST en NestJS. El sistema permite consultar productos, autenticarse, administrar productos y cargar imagenes. La comunicacion entre ambas aplicaciones se realiza mediante la API del backend.
+Aplicación web de comercio electrónico para **K-LukStore**, desarrollada con un frontend en React y un backend REST en NestJS. Los clientes pueden consultar el catálogo, registrarse y comprar productos; los administradores pueden gestionar productos, pedidos y usuarios. La aplicación almacena los datos en PostgreSQL y el frontend se comunica con el backend mediante una API REST.
 
 ## Estructura del proyecto
 
 ```text
 FinalProyect - Desarrollo WEB - Backend/
 ├── Backend-Nest- Mi_tienda_virtual/   # API NestJS, PostgreSQL y WebSocket
-├── Frontend-React- Mi_tienda_virtual/ # Aplicacion React con Vite
-└── README.md                          # Esta guia
+├── Frontend-React- Mi_tienda_virtual/ # Aplicación React con Vite
+└── README.md                          # Esta guía
 ```
 
-## Tecnologias principales
+## Tecnologías principales
 
 ### Backend
 
@@ -19,8 +19,8 @@ FinalProyect - Desarrollo WEB - Backend/
 - TypeScript
 - PostgreSQL 14
 - TypeORM
-- JWT y Passport para autenticacion
-- Swagger para documentacion de la API
+- JWT y Passport para autenticación
+- Swagger para documentación de la API
 - Socket.IO para mensajes en tiempo real
 - Docker Compose para PostgreSQL
 
@@ -38,58 +38,49 @@ FinalProyect - Desarrollo WEB - Backend/
 
 ## Requisitos previos
 
-- Node.js compatible con el backend. El backend declara Node `17.x` en su `package.json`.
+- Node.js 20.19 o posterior, requerido por Vite 7. El backend todavía declara `17.x` en su `package.json`; esa declaración está desactualizada.
 - npm o Yarn.
 - Docker Desktop con Docker Compose disponible.
 - Git, si se clona el proyecto desde un repositorio.
 
-## Instalacion
+## Instalación
 
-Desde la carpeta raiz del proyecto, instala las dependencias de cada aplicacion.
+Desde la carpeta raíz del proyecto, instala las dependencias de cada aplicación.
 
 ### 1. Configurar el backend
 
 ```powershell
 cd "Backend-Nest- Mi_tienda_virtual"
 Copy-Item .env.template .env
-npm install
+npm ci
 ```
 
-Edita el archivo `.env` y verifica estos valores cuando uses la base de datos de Docker:
+Edita el archivo `.env`. El template usa `DB_PORT=5432`, pero Docker Compose publica PostgreSQL en el puerto local `5433`; cambia `DB_PORT` a `5433` para esta modalidad:
 
-```env
-STAGE=dev
-DB_PASSWORD=MySecr3tPassWord@as2
-DB_NAME=TesloDB
-DB_HOST=localhost
-DB_PORT=5433
-DB_USERNAME=postgres
-PORT=3000
-HOST_API=http://localhost:3000/api
-JWT_SECRET=Est3EsMISE3Dsecreto32s
-```
+> El archivo `docker-compose.yaml` publica el puerto interno `5432` de PostgreSQL como `5433` en el equipo local. Si utilizas una instalación local de PostgreSQL en el puerto `5432`, puedes conservar ese puerto y no levantar el contenedor.
 
-> El archivo `docker-compose.yaml` publica el puerto interno `5432` de PostgreSQL como `5433` en el equipo local. Por eso `DB_PORT` debe ser `5433` al usar Docker. Si utilizas una instalacion local de PostgreSQL en el puerto `5432`, puedes conservar ese puerto y no levantar el contenedor.
+Si conectas el backend local a PostgreSQL en Minikube mediante `kubectl port-forward`, usa `DB_HOST=127.0.0.1` y `DB_PORT=5434`, y mantén abierto el túnel descrito en la [guía de Kubernetes](./Backend-Nest-%20Mi_tienda_virtual/k8s/README.md).
 
 ### 2. Configurar el frontend
 
-En otra terminal, desde la carpeta raiz:
+En otra terminal, desde la carpeta raíz:
 
 ```powershell
 cd "Frontend-React- Mi_tienda_virtual"
 Copy-Item .env.template .env
-npm install
+npm ci
 ```
 
-El archivo `.env` del frontend debe contener:
+Configura el archivo `.env` del frontend con la URL del backend y la clave pública de Turnstile:
 
 ```env
 VITE_API_URL=http://localhost:3000/api
+VITE_TURNSTILE_SITE_KEY=tu-clave-publica
 ```
 
-No subas los archivos `.env` al repositorio. Usa los archivos `.env.template` como referencia y cambia los secretos en entornos reales.
+No subas los archivos `.env` al repositorio. Usa los archivos `.env.template` como referencia y configura los secretos únicamente en tu entorno local o en el gestor de secretos correspondiente.
 
-## Ejecucion en desarrollo
+## Ejecución en desarrollo
 
 ### 1. Levantar PostgreSQL
 
@@ -106,15 +97,9 @@ Para comprobar el estado del contenedor:
 docker compose ps
 ```
 
-Para detener PostgreSQL:
-
-```powershell
-docker compose down
-```
-
 > La carpeta `Backend-Nest- Mi_tienda_virtual/postgres` contiene los datos persistidos de PostgreSQL. No elimines esa carpeta si necesitas conservar la base de datos local.
 
-### 2. Levantar la API
+### 2. Iniciar la API
 
 En una terminal ubicada en la carpeta del backend:
 
@@ -122,21 +107,22 @@ En una terminal ubicada en la carpeta del backend:
 npm run start:dev
 ```
 
-La API estara disponible en:
+La API estará disponible en:
 
 - API base: `http://localhost:3000/api`
-- Documentacion Swagger: `http://localhost:3000/api`
-- Archivos publicos: `http://localhost:3000`
+- Documentación Swagger: `http://localhost:3000/api`
+- Documento OpenAPI en JSON: `http://localhost:3000/api-json`
+- Archivos estáticos: `http://localhost:3000`
 
-### 3. Cargar datos iniciales
+### 3. Cargar datos iniciales (opcional)
 
-Con el backend ejecutandose, abre en el navegador o utiliza un cliente HTTP:
+Con el backend en ejecución, puedes usar un navegador o un cliente HTTP:
 
 ```text
 GET http://localhost:3000/api/seed
 ```
 
-El seed recrea los datos iniciales de productos y usuarios. Tambien invalida tokens existentes y elimina los cambios realizados en la base de datos, por lo que debe ejecutarse con cuidado.
+**Advertencia:** el endpoint público de seed es destructivo: recrea datos de productos y usuarios e invalida tokens existentes. Úsalo solo en una base de desarrollo que puedas restablecer.
 
 ### 4. Levantar el frontend
 
@@ -147,48 +133,60 @@ cd "Frontend-React- Mi_tienda_virtual"
 npm run dev
 ```
 
-Vite mostrara la URL local, normalmente:
+Vite mostrará la URL local, normalmente:
 
 ```text
 http://localhost:5173
 ```
 
-El frontend debe iniciarse despues de que la API este disponible y use la misma URL definida en `VITE_API_URL`.
+Para probar las funciones de la tienda, inicia el backend antes de usar el frontend y asegúrate de que `VITE_API_URL` apunte a esa API.
 
 ## Funcionalidades
 
-- Catalogo de productos y consulta por genero.
-- Detalle de producto mediante slug.
-- Registro, inicio de sesion y comprobacion del estado de autenticacion.
+- Catálogo de productos y consulta por género.
+- Detalle de producto mediante slug y selección de talla.
+- Registro con indicador de fortaleza de contraseña, inicio de sesión con Cloudflare Turnstile y bloqueo temporal después de tres intentos fallidos.
 - Rutas protegidas para usuarios autenticados.
-- Panel administrativo para listar, crear, editar y eliminar productos.
-- Carga y servicio de imagenes de productos.
-- Endpoint de seed para preparar datos de demostracion.
+- Panel administrativo para listar, crear, editar y eliminar productos de forma lógica.
+- Carga y servicio de imágenes de productos.
+- Carrito persistente por usuario, cálculo de totales, checkout con control transaccional de stock, historial personal y gestión administrativa de pedidos.
+- Endpoint de seed para preparar datos de demostración.
+- Historial de accesos y reportes administrativos descargables en PDF.
 - Gateway WebSocket para mensajes en tiempo real.
 
 ## Rutas principales del frontend
 
-| Ruta | Descripcion |
-| --- | --- |
-| `/` | Catalogo principal |
-| `/product/:idSlug` | Detalle de producto |
-| `/gender/:gender` | Productos filtrados por genero |
-| `/auth/login` | Inicio de sesion |
-| `/auth/register` | Registro de usuario |
-| `/admin` | Panel administrativo protegido |
-| `/admin/products` | Gestion de productos |
-| `/admin/products/:id` | Edicion de producto |
+| Ruta                  | Descripción                    |
+| --------------------- | ------------------------------ |
+| `/`                   | Catálogo principal              |
+| `/product/:idSlug`    | Detalle de producto            |
+| `/gender/:gender`     | Productos filtrados por género |
+| `/auth/login`         | Inicio de sesión                |
+| `/auth/register`      | Registro de usuario            |
+| `/auth/forgot-password` | Solicitar recuperación de contraseña |
+| `/auth/reset-password` | Restablecer contraseña         |
+| `/cart`               | Carrito protegido              |
+| `/orders`             | Historial de pedidos           |
+| `/profile`            | Edición del perfil             |
+| `/admin`              | Panel administrativo protegido |
+| `/admin/products`     | Gestión de productos           |
+| `/admin/products/:id` | Edición de producto            |
+| `/admin/orders`       | Gestión de pedidos             |
+| `/admin/users`        | Gestión de usuarios            |
+| `/admin/access-logs`  | Historial de accesos           |
 
-## Modulos principales del backend
+## Módulos principales del backend
 
-| Modulo | Responsabilidad |
-| --- | --- |
-| `products` | Productos y operaciones del catalogo |
-| `auth` | Registro, login, JWT, roles y proteccion de rutas |
-| `files` | Carga y consulta de imagenes |
-| `seed` | Carga de datos iniciales |
-| `messages-ws` | Comunicacion mediante WebSocket |
-| `common` | DTOs y funcionalidades compartidas |
+| Módulo        | Responsabilidad                                   |
+| ------------- | ------------------------------------------------- |
+| `products`    | Productos y operaciones del catálogo              |
+| `auth`        | Registro, inicio de sesión, JWT, roles y protección de rutas |
+| `orders`      | Carrito persistente, checkout e historial          |
+| `users`       | Perfil y gestión administrativa de usuarios        |
+| `files`       | Carga y consulta de imágenes                       |
+| `seed`        | Carga de datos iniciales                          |
+| `messages-ws` | Comunicación mediante WebSocket                   |
+| `common`      | DTOs y funcionalidades compartidas                |
 
 ## Scripts disponibles
 
@@ -197,13 +195,12 @@ El frontend debe iniciarse despues de que la API este disponible y use la misma 
 Ejecuta los comandos dentro de `Backend-Nest- Mi_tienda_virtual`:
 
 ```powershell
-npm run start:dev # Desarrollo con recarga automatica
-npm run build     # Compilar la aplicacion
-npm run start     # Ejecutar la compilacion
-npm run lint      # Revisar y corregir problemas de ESLint
-npm test          # Pruebas unitarias
-npm run test:e2e  # Pruebas end-to-end
-npm run test:cov  # Pruebas con cobertura
+npm run start:dev # Desarrollo con recarga automática
+npm run build     # Compilar la aplicación
+npm run start     # Ejecutar la compilación
+npm run lint      # Ejecutar ESLint (el script aplica correcciones)
+npm test          # Ejecutar las pruebas unitarias
+npm run test:e2e  # Ejecutar las pruebas end-to-end
 ```
 
 ### Frontend
@@ -212,39 +209,40 @@ Ejecuta los comandos dentro de `Frontend-React- Mi_tienda_virtual`:
 
 ```powershell
 npm run dev      # Servidor de desarrollo
-npm run build    # Verificar TypeScript y crear la compilacion
-npm run preview  # Servir la compilacion localmente
-npm run lint     # Revisar ESLint
+npm run build    # Verificar TypeScript y crear la compilación
+npm run preview  # Previsualizar la compilación
+npm run lint     # Ejecutar ESLint
 ```
 
 ## Flujo recomendado de trabajo
 
-1. Levantar PostgreSQL con Docker.
+1. Levantar PostgreSQL con Docker Compose o utilizar PostgreSQL en Minikube con el túnel activo.
 2. Iniciar el backend en el puerto `3000`.
-3. Ejecutar el seed si la base de datos esta vacia o se necesitan datos de demostracion.
+3. Ejecutar el seed solo si la base de datos está vacía o se necesitan datos de demostración; recuerda que es destructivo.
 4. Iniciar el frontend con Vite.
 5. Abrir la URL de Vite y verificar que `VITE_API_URL` apunte al backend.
 
-## Solucion de problemas comunes
+## Solución de problemas comunes
 
 ### El backend no puede conectarse a PostgreSQL
 
-- Confirma que el contenedor `teslodb` este activo con `docker compose ps`.
-- Verifica que `.env` use `DB_HOST=localhost` y `DB_PORT=5433` cuando la base provenga de Docker.
-- Comprueba que `DB_NAME`, `DB_USERNAME` y `DB_PASSWORD` coincidan con la configuracion del contenedor.
+- Confirma que el contenedor `klukStoreDB` esté activo con `docker compose ps`.
+- Para Docker Compose, verifica `DB_HOST=localhost` y `DB_PORT=5433`.
+- Para PostgreSQL en Minikube con el túnel activo, usa `DB_HOST=127.0.0.1` y `DB_PORT=5434`.
+- Comprueba que `DB_NAME`, `DB_USERNAME` y `DB_PASSWORD` coincidan con la configuración del contenedor.
 
 ### El frontend no carga productos
 
-- Confirma que el backend este ejecutandose en `http://localhost:3000`.
+- Confirma que el backend esté ejecutándose en `http://localhost:3000`.
 - Comprueba `VITE_API_URL=http://localhost:3000/api`.
-- Reinicia Vite despues de modificar el archivo `.env`, porque las variables se leen al iniciar el servidor.
+- Reinicia Vite después de modificar el archivo `.env`, porque las variables se leen al iniciar el servidor.
 
-### Las imagenes no aparecen
+### Las imágenes no aparecen
 
-- Verifica que el backend este activo.
-- Comprueba que las imagenes se encuentren en las carpetas publicas configuradas por el backend.
+- Verifica que el backend esté activo.
+- Comprueba que las imágenes se encuentren en `Backend-Nest- Mi_tienda_virtual/static/products`.
 - Revisa la consola del navegador y la URL generada para los archivos del producto.
 
 ## Seguridad
 
-Los valores del `.env.template` son solo para desarrollo. En produccion debes utilizar una contrasena de base de datos y un `JWT_SECRET` nuevos, no exponerlos en el repositorio y configurar `STAGE=prod` junto con los valores de infraestructura correspondientes.
+Los valores del `.env.template` son solo para desarrollo. En producción debes utilizar una contraseña de base de datos y un `JWT_SECRET` nuevos, no exponerlos en el repositorio y configurar `STAGE=prod` junto con los valores de infraestructura correspondientes.

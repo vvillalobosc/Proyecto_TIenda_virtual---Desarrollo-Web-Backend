@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { Turnstile } from '@marsidev/react-turnstile';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,28 +11,103 @@ import { CustomLogo } from '@/components/custom/CustomLogo';
 
 import { useAuthStore } from '@/auth/store/auth.store';
 
+const LOGIN_LOCK_DURATION_MS = 15 * 60 * 1000;
+const getLockStorageKey = (email: string) =>
+  `klukstore-login-lock:${email.trim().toLowerCase()}`;
+
 export const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuthStore();
 
   const [isPosting, setIsPosting] = useState(false);
+  const [email, setEmail] = useState('');
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileWidgetKey, setTurnstileWidgetKey] = useState(0);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const isLocked = remainingSeconds > 0;
+
+  useEffect(() => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setLockedUntil(null);
+      setRemainingSeconds(0);
+      return;
+    }
+
+    const storageKey = getLockStorageKey(normalizedEmail);
+    const storedUntil = Number(localStorage.getItem(storageKey));
+    if (
+      Number.isFinite(storedUntil) &&
+      storedUntil > Date.now() &&
+      storedUntil <= Date.now() + LOGIN_LOCK_DURATION_MS
+    ) {
+      setLockedUntil(storedUntil);
+      setRemainingSeconds(Math.ceil((storedUntil - Date.now()) / 1000));
+    } else {
+      localStorage.removeItem(storageKey);
+      setLockedUntil(null);
+      setRemainingSeconds(0);
+    }
+  }, [email]);
+
+  useEffect(() => {
+    if (!lockedUntil) return;
+
+    const storageKey = getLockStorageKey(email);
+    const updateRemainingTime = () => {
+      const secondsLeft = Math.ceil((lockedUntil - Date.now()) / 1000);
+      if (secondsLeft <= 0) {
+        localStorage.removeItem(storageKey);
+        setLockedUntil(null);
+        setRemainingSeconds(0);
+        return;
+      }
+      setRemainingSeconds(secondsLeft);
+    };
+
+    updateRemainingTime();
+    const intervalId = window.setInterval(updateRemainingTime, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [email, lockedUntil]);
+
+  const setLoginLock = () => {
+    const until = Date.now() + LOGIN_LOCK_DURATION_MS;
+    localStorage.setItem(getLockStorageKey(email), String(until));
+    setLockedUntil(until);
+    setRemainingSeconds(Math.ceil(LOGIN_LOCK_DURATION_MS / 1000));
+  };
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isLocked) return;
     setIsPosting(true);
 
     const formData = new FormData(event.target as HTMLFormElement);
-    const email = formData.get('email') as string;
+    const submittedEmail = formData.get('email') as string;
     const password = formData.get('password') as string;
+    if (!turnstileToken) {
+      toast.error('Completa la verificación de seguridad.');
+      setIsPosting(false);
+      return;
+    }
 
-    const isValid = await login(email, password);
+    const result = await login(submittedEmail, password, turnstileToken);
 
-    if (isValid) {
+    if (result === 'success') {
       navigate('/');
       return;
     }
 
-    toast.error('Correo o/y contraseña no validos');
+    if (result === 'locked') {
+      setLoginLock();
+      toast.error('Cuenta bloqueada por 15 minutos tras 3 intentos fallidos.');
+    } else {
+      toast.error('Credenciales incorrectas o verificación vencida.');
+    }
+    setTurnstileToken('');
+    setTurnstileWidgetKey((key) => key + 1);
     setIsPosting(false);
   };
 
@@ -55,18 +131,20 @@ export const LoginPage = () => {
                   type="email"
                   name="email"
                   placeholder="mail@google.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
                   required
                 />
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
                   <Label htmlFor="password">Contraseña</Label>
-                  <a
-                    href="#"
-                    className="ml-auto text-sm underline-offset-2 hover:underline"
+                  <Link
+                    to="/auth/forgot-password"
+                    className="ml-auto text-sm text-muted-foreground underline"
                   >
                     ¿Olvidaste tu contraseña?
-                  </a>
+                  </Link>
                 </div>
                 <Input
                   id="password"
@@ -76,8 +154,48 @@ export const LoginPage = () => {
                   placeholder="Contraseña"
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isPosting}>
-                Ingresar
+              <div className="flex justify-center">
+                {turnstileSiteKey ? (
+                  <Turnstile
+                    key={turnstileWidgetKey}
+                    siteKey={turnstileSiteKey}
+                    onSuccess={setTurnstileToken}
+                    onExpire={() => setTurnstileToken('')}
+                    onError={(errorCode) => {
+                      setTurnstileToken('');
+                      toast.error(
+                        String(errorCode) === '110200'
+                          ? 'Este dominio no está autorizado en Turnstile. Agrega localhost en Hostname Management de Cloudflare.'
+                          : 'No se pudo cargar Turnstile. Revisa la conexión y la clave del sitio.',
+                      );
+                    }}
+                    options={{ language: 'es', theme: 'auto' }}
+                  />
+                ) : (
+                  <p className="text-sm text-destructive">
+                    Falta configurar VITE_TURNSTILE_SITE_KEY.
+                  </p>
+                )}
+              </div>
+              {isLocked && (
+                <p role="status" className="text-center text-sm text-destructive">
+                  Cuenta bloqueada. Podrás intentar ingresar en{' '}
+                  {`${Math.floor(remainingSeconds / 60)
+                    .toString()
+                    .padStart(2, '0')}:${(remainingSeconds % 60)
+                    .toString()
+                    .padStart(2, '0')}`}
+                  .
+                </p>
+              )}
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={
+                  isPosting || isLocked || !turnstileSiteKey || !turnstileToken
+                }
+              >
+                {isLocked ? 'Cuenta bloqueada' : 'Ingresar'}
               </Button>
               <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
                 <span className="relative z-10 bg-background px-2 text-muted-foreground">

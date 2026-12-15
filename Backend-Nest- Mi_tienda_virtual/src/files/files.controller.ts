@@ -9,7 +9,16 @@ import {
   Res,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiProperty,
+  ApiOperation,
+  ApiParam,
+  ApiProduces,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { Response } from 'express';
@@ -18,7 +27,15 @@ import { FilesService } from './files.service';
 
 import { fileFilter, fileNamer } from './helpers';
 
-@ApiTags('Files - Get and Upload')
+class UploadedProductImageResponseDto {
+  @ApiProperty({ example: 'http://localhost:3000/files/product/imagen.jpg' })
+  secureUrl: string;
+
+  @ApiProperty({ example: 'imagen.jpg' })
+  fileName: string;
+}
+
+@ApiTags('Archivos')
 @Controller('files')
 export class FilesController {
   constructor(
@@ -27,6 +44,11 @@ export class FilesController {
   ) {}
 
   @Get('product/:imageName')
+  @ApiOperation({ summary: 'Obtener una imagen de producto' })
+  @ApiProduces('image/*')
+  @ApiParam({ name: 'imageName', description: 'Nombre del archivo de imagen' })
+  @ApiResponse({ status: 200, description: 'Archivo de imagen' })
+  @ApiResponse({ status: 404, description: 'Imagen no encontrada' })
   findProductImage(
     @Res() res: Response,
     @Param('imageName') imageName: string,
@@ -37,10 +59,26 @@ export class FilesController {
   }
 
   @Post('product')
+  @ApiOperation({
+    summary: 'Subir imagen de producto',
+    description: 'Acepta archivos JPG, PNG o WebP de hasta 10 MB.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: { type: 'string', format: 'binary', description: 'Imagen del producto' },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Imagen guardada; devuelve URL y nombre del archivo', type: UploadedProductImageResponseDto })
+  @ApiResponse({ status: 400, description: 'Archivo ausente, formato inválido o tamaño excedido' })
   @UseInterceptors(
     FileInterceptor('file', {
       fileFilter: fileFilter,
-      // limits: { fileSize: 1000 }
+      limits: { fileSize: 10 * 1024 * 1024 },
       storage: diskStorage({
         destination: './static/products',
         filename: fileNamer,

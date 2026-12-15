@@ -16,7 +16,7 @@ export class Product {
     id: string;
 
     @ApiProperty({
-        example: 'T-Shirt Teslo',
+        example: 'T-Shirt KLukStore',
         description: 'Product Title',
         uniqueItems: true
     })
@@ -46,7 +46,7 @@ export class Product {
     description: string;
 
     @ApiProperty({
-        example: 't_shirt_teslo',
+        example: 't_shirt_klukstore',
         description: 'Product SLUG - for SEO',
         uniqueItems: true
     })
@@ -64,6 +64,11 @@ export class Product {
         default: 0
     })
     stock: number;
+
+    @Column('bool', {
+        default: true
+    })
+    isActive: boolean;
 
     @ApiProperty({
         example: ['M','XL','XXL'],

@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { toast } from 'sonner';
 
 import { useForm } from 'react-hook-form';
 
+import { uploadProductImageAction } from '@/admin/actions/upload-product-image.action';
 import { AdminTitle } from '@/admin/components/AdminTitle';
 
 import { Button } from '@/components/ui/button';
@@ -30,6 +32,9 @@ export const ProductForm = ({
   isPending,
 }: Props) => {
   const [dragActive, setDragActive] = useState(false);
+  const [productImages, setProductImages] = useState(product.images);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
   const {
     register,
     handleSubmit,
@@ -46,6 +51,19 @@ export const ProductForm = ({
   const selectedSizes = watch('sizes');
   const selectedTags = watch('tags');
   const currentStock = watch('stock');
+  const imagePreviews = useMemo(
+    () =>
+      selectedImages.map((file) => ({
+        file,
+        url: URL.createObjectURL(file),
+      })),
+    [selectedImages],
+  );
+
+  useEffect(
+    () => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)),
+    [imagePreviews],
+  );
 
   const addTag = () => {
     const newTag = labelInputRef.current!.value;
@@ -84,21 +102,64 @@ export const ProductForm = ({
     }
   };
 
+  const handleImageFiles = (files: FileList | File[]) => {
+    const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const validFiles: File[] = [];
+
+    Array.from(files).forEach((file) => {
+      if (!acceptedTypes.includes(file.type)) {
+        toast.error(`${file.name}: formato de imagen no compatible.`);
+      } else if (file.size > 10 * 1024 * 1024) {
+        toast.error(`${file.name}: supera el límite de 10 MB.`);
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    if (validFiles.length > 0) {
+      setSelectedImages((current) => [...current, ...validFiles]);
+    }
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    const files = e.dataTransfer.files;
-    console.log(files);
+    handleImageFiles(e.dataTransfer.files);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    console.log(files);
+    if (e.target.files) handleImageFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const handleFormSubmit = async (values: Product) => {
+    let uploadedImageNames: string[] = [];
+    if (selectedImages.length > 0) {
+      setIsUploadingImages(true);
+      try {
+        uploadedImageNames = await Promise.all(
+          selectedImages.map(uploadProductImageAction),
+        );
+      } catch {
+        toast.error('No se pudieron cargar las imágenes. Inténtalo nuevamente.');
+        return;
+      } finally {
+        setIsUploadingImages(false);
+      }
+    }
+
+    const updatedImageNames = [...productImages, ...uploadedImageNames];
+    await onSubmit({
+      ...values,
+      images: updatedImageNames,
+    });
+    setProductImages(updatedImageNames);
+    setSelectedImages([]);
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(handleFormSubmit)}>
       <div className="flex justify-between items-center">
         <AdminTitle title={title} subtitle={subTitle} />
         <div className="flex justify-end mb-10 gap-4">
@@ -109,9 +170,9 @@ export const ProductForm = ({
             </Link>
           </Button>
 
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending || isUploadingImages}>
             <SaveAll className="w-4 h-4" />
-            Guardar cambios
+            {isUploadingImages ? 'Cargando imágenes...' : 'Guardar cambios'}
           </Button>
         </div>
       </div>
@@ -185,7 +246,7 @@ export const ProductForm = ({
                       type="number"
                       {...register('stock', {
                         required: true,
-                        min: 1,
+                        min: 0,
                       })}
                       className={cn(
                         'w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200',
@@ -197,7 +258,7 @@ export const ProductForm = ({
                     />
                     {errors.stock && (
                       <p className="text-red-500 text-sm">
-                        El inventario debe de ser mayor a 0
+                        El inventario no puede ser menor que 0
                       </p>
                     )}
                   </div>
@@ -245,7 +306,7 @@ export const ProductForm = ({
                     <option value="men">Hombre</option>
                     <option value="women">Mujer</option>
                     <option value="unisex">Unisex</option>
-                    <option value="kids">Niño</option>
+                    <option value="kid">Niño</option>
                   </select>
                 </div>
 
@@ -293,6 +354,7 @@ export const ProductForm = ({
                     >
                       {size}
                       <button
+                        type="button"
                         onClick={() => removeSize(size)}
                         className="cursor-pointer ml-2 text-blue-600 hover:text-blue-800 transition-colors duration-200"
                       >
@@ -341,6 +403,7 @@ export const ProductForm = ({
                       <Tag className="h-3 w-3 mr-1" />
                       {tag}
                       <button
+                        type="button"
                         onClick={() => removeTag(tag)}
                         className="ml-2 text-green-600 hover:text-green-800 transition-colors duration-200"
                       >
@@ -364,7 +427,11 @@ export const ProductForm = ({
                     placeholder="Añadir nueva etiqueta..."
                     className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   />
-                  <Button onClick={addTag} className="px-4 py-2rounded-lg ">
+                  <Button
+                    type="button"
+                    onClick={addTag}
+                    className="px-4 py-2rounded-lg "
+                  >
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -395,7 +462,8 @@ export const ProductForm = ({
                 <input
                   type="file"
                   multiple
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  disabled={isPending || isUploadingImages}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                   onChange={handleFileChange}
                 />
@@ -410,7 +478,7 @@ export const ProductForm = ({
                     </p>
                   </div>
                   <p className="text-xs text-slate-400">
-                    PNG, JPG, WebP hasta 10MB cada una
+                    PNG, JPG, GIF o WebP; máximo 10 MB cada una
                   </p>
                 </div>
               </div>
@@ -421,16 +489,29 @@ export const ProductForm = ({
                   Imágenes actuales
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
-                  {product.images.map((image, index) => (
+                  {productImages.map((image, index) => (
                     <div key={index} className="relative group">
                       <div className="aspect-square bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
                         <img
-                          src={image}
-                          alt="Product"
+                          src={
+                            image.startsWith('http')
+                              ? image
+                              : `${import.meta.env.VITE_API_URL}/files/product/${image}`
+                          }
+                          alt={`Imagen actual ${index + 1} del producto`}
                           className="w-full h-full object-cover rounded-lg"
                         />
                       </div>
-                      <button className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      <button
+                        type="button"
+                        aria-label={`Quitar imagen ${index + 1}`}
+                        onClick={() =>
+                          setProductImages((current) =>
+                            current.filter((_, imageIndex) => imageIndex !== index),
+                          )
+                        }
+                        className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      >
                         <X className="h-3 w-3" />
                       </button>
                       <p className="mt-1 text-xs text-slate-600 truncate">
@@ -440,6 +521,43 @@ export const ProductForm = ({
                   ))}
                 </div>
               </div>
+
+              {imagePreviews.length > 0 && (
+                <div className="mt-6 space-y-3">
+                  <h3 className="text-sm font-medium text-slate-700">
+                    Imágenes seleccionadas
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {imagePreviews.map(({ file, url }, index) => (
+                      <div
+                        key={`${file.name}-${file.lastModified}-${index}`}
+                        className="relative group"
+                      >
+                        <img
+                          src={url}
+                          alt={`Vista previa de ${file.name}`}
+                          className="aspect-square w-full rounded-lg border border-slate-200 object-cover"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Quitar ${file.name}`}
+                          onClick={() =>
+                            setSelectedImages((current) =>
+                              current.filter((_, fileIndex) => fileIndex !== index),
+                            )
+                          }
+                          className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                        <p className="mt-1 text-xs text-slate-600 truncate">
+                          {file.name}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Product Status */}
@@ -484,7 +602,7 @@ export const ProductForm = ({
                     Imágenes
                   </span>
                   <span className="text-sm text-slate-600">
-                    {product.images.length} imágenes
+                    {productImages.length + selectedImages.length} imágenes
                   </span>
                 </div>
 

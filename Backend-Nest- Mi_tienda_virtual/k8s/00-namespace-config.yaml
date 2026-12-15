@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: klukstore
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: klukstore-config
+  namespace: klukstore
+data:
+  STAGE: "dev"
+  DB_NAME: "KLukStoreDB"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_USERNAME: "postgres"
+  PORT: "3000"
+  TRUST_PROXY_HOPS: "0"
+  HOST_API: "/api"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_SECURE: "false"
+  FRONTEND_URL: "http://localhost:8080"

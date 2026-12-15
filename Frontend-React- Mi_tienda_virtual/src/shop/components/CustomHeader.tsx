@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Search, ShoppingCart } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -105,14 +106,31 @@ export const CustomHeader = () => {
                 </Button>
               </Link>
             ) : (
-              <Button
-                onClick={logout}
-                variant="outline"
-                size="sm"
-                className="ml-2"
-              >
-                Cerrar sesión
-              </Button>
+              <>
+                <Link to="/cart" aria-label="Carrito de compras" className="rounded p-2 hover:bg-gray-100">
+                  <ShoppingCart className="h-5 w-5" />
+                </Link>
+                <Link to="/orders">
+                  <Button variant="outline" size="sm">Mis pedidos</Button>
+                </Link>
+                <Link to="/profile">
+                  <Button variant="ghost" size="sm">Mi perfil</Button>
+                </Link>
+                <Button
+                  onClick={() => {
+                    void logout().catch(() =>
+                      toast.error(
+                        'Se cerró la sesión, pero no se pudo registrar el evento en el historial.',
+                      ),
+                    );
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="ml-2"
+                >
+                  Cerrar sesión
+                </Button>
+              </>
             )}
 
             {isAdmin() && (

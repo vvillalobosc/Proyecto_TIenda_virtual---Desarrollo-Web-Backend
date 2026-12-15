@@ -1,10 +1,13 @@
 import { create } from 'zustand';
+import axios from 'axios';
 import type { User } from '@/interfaces/user.interface';
 
 import { loginAction } from '../actions/login.action';
 import { checkAuthAction } from '../actions/check-auth.action';
+import { logoutAction } from '../actions/logout.action';
 
 type AuthStatus = 'authenticated' | 'not-authenticated' | 'checking';
+export type LoginResult = 'success' | 'invalid' | 'locked';
 
 type AuthState = {
   // Properties
@@ -16,8 +19,12 @@ type AuthState = {
   isAdmin: () => boolean;
 
   // Actions
-  login: (email: string, password: string) => Promise<boolean>;
-  logout: () => void;
+  login: (
+    email: string,
+    password: string,
+    turnstileToken: string,
+  ) => Promise<LoginResult>;
+  logout: () => Promise<void>;
   checkAuthStatus: () => Promise<boolean>;
 };
 
@@ -35,27 +42,30 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   // Actions
-  login: async (email: string, password: string) => {
-    console.log({ email, password });
-
+  login: async (email: string, password: string, turnstileToken: string) => {
     try {
-      const data = await loginAction(email, password);
+      const data = await loginAction(email, password, turnstileToken);
       localStorage.setItem('token', data.token);
 
       set({ user: data.user, token: data.token, authStatus: 'authenticated' });
 
-      return true;
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      return 'success';
     } catch (error) {
       localStorage.removeItem('token');
       set({ user: null, token: null, authStatus: 'not-authenticated' });
-      return false;
+      return axios.isAxiosError(error) && error.response?.status === 429
+        ? 'locked'
+        : 'invalid';
     }
   },
 
-  logout: () => {
-    localStorage.removeItem('token');
-    set({ user: null, token: null, authStatus: 'not-authenticated' });
+  logout: async () => {
+    try {
+      await logoutAction();
+    } finally {
+      localStorage.removeItem('token');
+      set({ user: null, token: null, authStatus: 'not-authenticated' });
+    }
   },
 
   checkAuthStatus: async () => {

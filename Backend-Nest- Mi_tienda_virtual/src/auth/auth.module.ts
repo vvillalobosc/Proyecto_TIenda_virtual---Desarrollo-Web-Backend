@@ -6,14 +6,19 @@ import { JwtModule } from '@nestjs/jwt';
 
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
+import { MailService } from './mail.service';
 import { User } from './entities/user.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { AccessLogsModule } from '../access-logs/access-logs.module';
+import { AccessLogsController } from '../access-logs/access-logs.controller';
 
 @Module({
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy ],
+  controllers: [AuthController, AccessLogsController],
+  providers: [AuthService, JwtStrategy, MailService],
   imports: [
     ConfigModule,
+
+    AccessLogsModule,
 
     TypeOrmModule.forFeature([ User ]),
 

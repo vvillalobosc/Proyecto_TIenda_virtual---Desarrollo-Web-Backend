@@ -6,7 +6,7 @@ import { IsOptional, IsPositive, Min } from 'class-validator';
 export class PaginationDto {
   @ApiProperty({
     default: 10,
-    description: 'How many rows do you need',
+    description: 'Cantidad máxima de resultados por página',
   })
   @IsOptional()
   @IsPositive()
@@ -15,7 +15,7 @@ export class PaginationDto {
 
   @ApiProperty({
     default: 0,
-    description: 'How many rows do you want to skip',
+    description: 'Cantidad de resultados que se omiten',
   })
   @IsOptional()
   @Min(0)
@@ -24,7 +24,7 @@ export class PaginationDto {
 
   @ApiProperty({
     default: '',
-    description: 'Filter results by gender',
+    description: 'Filtrar productos por género',
     enum: ['men', 'women', 'unisex', 'kid', ''],
     example: 'men',
   })
@@ -63,8 +63,8 @@ export class PaginationDto {
 
   @ApiProperty({
     required: false,
-    description: 'Query para filtrar resultados',
-    example: 'query',
+    description: 'Buscar por título del producto',
+    example: 'polera',
   })
   @IsOptional()
   @Type(() => String)

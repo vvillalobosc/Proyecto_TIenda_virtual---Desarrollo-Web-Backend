@@ -1,0 +1,113 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: product-images
+  namespace: klukstore
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: klukstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:14.3
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - 'until pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d "$DB_NAME"; do echo "Waiting for PostgreSQL"; sleep 2; done'
+          envFrom:
+            - configMapRef:
+                name: klukstore-config
+        - name: initialize-product-images
+          image: klukstore-backend:local
+          imagePullPolicy: Never
+          command:
+            - sh
+            - -c
+            - 'mkdir -p /data; if [ -z "$(ls -A /data)" ]; then cp -a /app/static/products/. /data/; fi'
+          volumeMounts:
+            - name: product-images
+              mountPath: /data
+      containers:
+        - name: backend
+          image: klukstore-backend:local
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+          envFrom:
+            - configMapRef:
+                name: klukstore-config
+            - secretRef:
+                name: klukstore-secrets
+          volumeMounts:
+            - name: product-images
+              mountPath: /app/static/products
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/products?limit=1
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+      volumes:
+        - name: product-images
+          persistentVolumeClaim:
+            claimName: product-images
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: klukstore
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

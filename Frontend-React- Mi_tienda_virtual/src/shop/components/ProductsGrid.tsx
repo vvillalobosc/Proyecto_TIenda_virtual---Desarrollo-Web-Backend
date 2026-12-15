@@ -100,6 +100,7 @@ export const ProductsGrid = ({ products }: Props) => {
                 <ProductCard
                   key={product.id}
                   id={product.id}
+                  slug={product.slug}
                   name={product.title}
                   price={product.price}
                   image={product.images[0]}

@@ -19,7 +19,7 @@ import {
 
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { PaginationDto } from 'src/common/dtos/pagination.dto';
+import { PaginationDto } from '../common/dtos/pagination.dto';
 
 import { validate as isUUID } from 'uuid';
 import { ProductImage, Product } from './entities';
@@ -91,6 +91,7 @@ export class ProductsService {
         id: 'ASC',
       },
       where: {
+        isActive: true,
         gender: gender ? gender : undefined,
         price: priceWhere,
         sizes: sizesArray ? ArrayContains(sizesArray) : undefined,
@@ -100,6 +101,7 @@ export class ProductsService {
 
     const totalProducts = await this.productRepository.count({
       where: {
+        isActive: true,
         gender: gender ? gender : undefined,
         price: priceWhere,
         sizes: sizesArray ? ArrayContains(sizesArray) : undefined,
@@ -117,15 +119,50 @@ export class ProductsService {
     };
   }
 
+  async getStats() {
+    const rows = await this.productRepository
+      .createQueryBuilder('product')
+      .select('product.gender', 'gender')
+      .addSelect('COUNT(*)', 'productCount')
+      .addSelect('COALESCE(SUM(product.stock), 0)', 'stockUnits')
+      .addSelect(
+        'COUNT(*) FILTER (WHERE product.stock <= 5)',
+        'lowStockCount',
+      )
+      .where('product.isActive = true')
+      .groupBy('product.gender')
+      .getRawMany<{
+        gender: string;
+        productCount: string;
+        stockUnits: string;
+        lowStockCount: string;
+      }>();
+
+    const byGender = rows.map((row) => ({
+      gender: row.gender,
+      productCount: Number(row.productCount),
+      stockUnits: Number(row.stockUnits),
+    }));
+    return {
+      byGender,
+      totalProducts: byGender.reduce((sum, row) => sum + row.productCount, 0),
+      stockUnits: byGender.reduce((sum, row) => sum + row.stockUnits, 0),
+      lowStockProducts: rows.reduce(
+        (sum, row) => sum + Number(row.lowStockCount),
+        0,
+      ),
+    };
+  }
+
   async findOne(term: string) {
     let product: Product;
 
     if (isUUID(term)) {
-      product = await this.productRepository.findOneBy({ id: term });
+      product = await this.productRepository.findOneBy({ id: term, isActive: true });
     } else {
       const queryBuilder = this.productRepository.createQueryBuilder('prod');
       product = await queryBuilder
-        .where('UPPER(title) =:title or slug =:slug', {
+        .where('(UPPER(title) =:title or slug =:slug) and prod.isActive = true', {
           title: term.toUpperCase(),
           slug: term.toLowerCase(),
         })
@@ -149,6 +186,9 @@ export class ProductsService {
   async update(id: string, updateProductDto: UpdateProductDto, user: User) {
     const { images, ...toUpdate } = updateProductDto;
 
+    const existing = await this.productRepository.findOneBy({ id, isActive: true });
+    if (!existing)
+      throw new NotFoundException(`Product with id: ${id} not found`);
     const product = await this.productRepository.preload({ id, ...toUpdate });
 
     if (!product)
@@ -186,7 +226,8 @@ export class ProductsService {
 
   async remove(id: string) {
     const product = await this.findOne(id);
-    await this.productRepository.remove(product);
+    product.isActive = false;
+    await this.productRepository.save(product);
   }
 
   private handleDBExceptions(error: any) {

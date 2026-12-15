@@ -1,6 +1,7 @@
 // https://github.com/Klerith/bolt-product-editor
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
+import axios from 'axios';
 
 import { useProduct } from '@/admin/hooks/useProduct';
 import { CustomFullScreenLoading } from '@/components/custom/CustomFullScreenLoading';
@@ -28,8 +29,17 @@ export const AdminProductPage = () => {
         navigate(`/admin/products/${data.id}`);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error('Error al actualizar el producto');
+        const message = axios.isAxiosError<{
+          message?: string | string[];
+        }>(error)
+          ? error.response?.data?.message
+          : undefined;
+
+        toast.error(
+          Array.isArray(message)
+            ? message.join(', ')
+            : message || 'Error al actualizar el producto',
+        );
       },
     });
   };

@@ -1,12 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { ValidRoles } from '../auth/interfaces';
-import { Auth } from '../auth/decorators';
-
 import { SeedService } from './seed.service';
 
-@ApiTags('Seed')
+@ApiTags('Datos de prueba')
 @Controller('seed')
 export class SeedController {
   constructor(private readonly seedService: SeedService) {}
@@ -14,11 +11,11 @@ export class SeedController {
   @Get()
   // @Auth( ValidRoles.admin )
   @ApiOperation({
-    summary: 'Destruye y crea una nueva base de datos',
+    summary: 'Ejecutar seed (operación destructiva)',
     description:
-      'Destruye y crea la base de datos de productos y usuarios, esto invalida también tokens existentes y usuarios creados.',
+      'ADVERTENCIA: este endpoint es público y destructivo. Elimina y vuelve a crear datos de productos y usuarios, invalida cuentas y tokens existentes. No lo ejecutes en producción ni en una base con datos que deban conservarse.',
   })
-  @ApiResponse({ status: 200, description: 'Seed ejecutado con éxito' })
+  @ApiResponse({ status: 200, description: 'Seed ejecutado' })
   executeSeed() {
     return this.seedService.runSeed();
   }

@@ -12,11 +12,28 @@ import {
 } from '@/components/ui/table';
 import { currencyFormatter } from '@/lib/currency-formatter';
 import { useProducts } from '@/shop/hooks/useProducts';
-import { PencilIcon, PlusIcon } from 'lucide-react';
+import { deleteProductAction } from '@/admin/actions/delete-product.action';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { PencilIcon, PlusIcon, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 
 export const AdminProductsPage = () => {
+  const queryClient = useQueryClient();
   const { data, isLoading } = useProducts();
+  const deleteProduct = useMutation({
+    mutationFn: deleteProductAction,
+    onSuccess: async () => {
+      toast.success('Producto eliminado del catálogo');
+      await queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+    onError: () => toast.error('No se pudo eliminar el producto'),
+  });
+
+  const handleDelete = (id: string, title: string) => {
+    if (!window.confirm(`¿Seguro que deseas eliminar "${title}"?`)) return;
+    deleteProduct.mutate(id);
+  };
 
   if (isLoading) {
     return <CustomFullScreenLoading />;
@@ -75,10 +92,26 @@ export const AdminProductsPage = () => {
               <TableCell>{product.stock} stock</TableCell>
               <TableCell>{product.sizes.join(', ')}</TableCell>
               <TableCell className="text-right">
-                {/* <Link to={`t-shirt-teslo`}>Editar</Link> */}
-                <Link to={`/admin/products/${product.id}`}>
-                  <PencilIcon className="w-4 h-4 text-blue-500" />
-                </Link>
+                <div className="flex justify-end gap-2">
+                  <Link
+                    to={`/admin/products/${product.id}`}
+                    aria-label={`Editar ${product.title}`}
+                    title="Editar producto"
+                  >
+                    <PencilIcon className="w-4 h-4 text-blue-500" />
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Eliminar ${product.title}`}
+                    title="Eliminar producto"
+                    disabled={deleteProduct.isPending}
+                    onClick={() => handleDelete(product.id, product.title)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}

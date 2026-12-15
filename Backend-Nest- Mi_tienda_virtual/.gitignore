@@ -5,6 +5,8 @@
 postgres/
 
 .env
+/k8s/secret.env
+*.dump
 
 
 # Logs

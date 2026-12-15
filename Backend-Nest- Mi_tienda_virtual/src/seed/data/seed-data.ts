@@ -14,7 +14,14 @@ interface SeedProduct {
 }
 
 type ValidSizes = 'XS'|'S'|'M'|'L'|'XL'|'XXL'|'XXXL';
-type ValidTypes = 'shirts'|'pants'|'hoodies'|'hats';
+type ValidTypes =
+    | 'poleras'
+    | 'pantalones'
+    | 'chompas'
+    | 'chaquetas'
+    | 'gorras'
+    | 'gorros'
+    | 'enterizos';
 
 interface SeedUser {
     email:    string;
@@ -35,13 +42,13 @@ export const initialData: SeedData = {
     users: [
         {
             email: 'test1@google.com',
-            fullName: 'Test One',
+            fullName: 'Usuario Administrador',
             password: bcrypt.hashSync( 'Abc123', 10 ),
             roles: ['admin']
         },
         {
             email: 'test2@google.com',
-            fullName: 'Test Two',
+            fullName: 'Cliente de prueba',
             password: bcrypt.hashSync( 'Abc123', 10 ),
             roles: ['user','super']
         }
@@ -49,7 +56,7 @@ export const initialData: SeedData = {
 
     products: [
         {
-            description: "Introducing the Tesla Chill Collection. The Men’s Chill Crew Neck Sweatshirt has a premium, heavyweight exterior and soft fleece interior for comfort in any season. The sweatshirt features a subtle thermoplastic polyurethane T logo on the chest and a Tesla wordmark below the back collar. Made from 60% cotton and 40% recycled polyester.",
+            description: "Sudadera de cuello redondo para hombre. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740176-00-A_0_2000.jpg',
                 '1740176-00-A_1.jpg',
@@ -57,14 +64,14 @@ export const initialData: SeedData = {
             stock: 7,
             price: 75,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "mens_chill_crew_neck_sweatshirt",
-            type: 'shirts',
-            tags: ['sweatshirt'],
-            title: "Men’s Chill Crew Neck Sweatshirt",
+            slug: "chompa-cuello-redondo-hombre",
+            type: 'chompas',
+            tags: ["sudadera"],
+            title: "Sudadera de cuello redondo para hombre",
             gender: 'men'
         },
         {
-            description: "The Men's Quilted Shirt Jacket features a uniquely fit, quilted design for warmth and mobility in cold weather seasons. With an overall street-smart aesthetic, the jacket features subtle silicone injected Tesla logos below the back collar and on the right sleeve, as well as custom matte metal zipper pulls. Made from 87% nylon and 13% polyurethane.",
+            description: "Chaqueta acolchada tipo camisa. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, XL, XXL.",
             images: [
                 '1740507-00-A_0_2000.jpg',
                 '1740507-00-A_1.jpg',
@@ -72,15 +79,15 @@ export const initialData: SeedData = {
             stock: 5,
             price: 200,
             sizes: ['XS','S','M','XL','XXL'],
-            slug: "men_quilted_shirt_jacket",
-            type: 'shirts',
-            tags: ['jacket'],
-            title: "Men's Quilted Shirt Jacket",
+            slug: "chaqueta-acolchada-tipo-camisa-hombre",
+            type: 'chaquetas',
+            tags: ["chaqueta"],
+            title: "Chaqueta acolchada tipo camisa",
             gender: 'men'
         },
         
         {
-            description: "Introducing the Tesla Raven Collection. The Men's Raven Lightweight Zip Up Bomber has a premium, modern silhouette made from a sustainable bamboo cotton blend for versatility in any season. The hoodie features subtle thermoplastic polyurethane Tesla logos on the left chest and below the back collar, a concealed chest pocket with custom matte zipper pulls and a french terry interior. Made from 70% bamboo and 30% cotton.",
+            description: "Chaqueta bomber liviana con cierre. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas S, M, L, XL, XXL.",
             images: [
                 '1740250-00-A_0_2000.jpg',
                 '1740250-00-A_1.jpg'
@@ -88,15 +95,15 @@ export const initialData: SeedData = {
             stock: 10,
             price: 130,
             sizes: ['S','M','L','XL','XXL'],
-            slug: "men_raven_lightweight_zip_up_bomber_jacket",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Raven Lightweight Zip Up Bomber Jacket",
+            slug: "chaqueta-bomber-liviana-con-cierre-hombre",
+            type: 'chaquetas',
+            tags: ["polera"],
+            title: "Chaqueta bomber liviana con cierre",
             gender: 'men'
         },
 
         {
-            description: "Introducing the Tesla Turbine Collection. Designed for style, comfort and everyday lifestyle, the Men's Turbine Long Sleeve Tee features a subtle, water-based T logo on the left chest and our Tesla wordmark below the back collar. The lightweight material is double-dyed, creating a soft, casual style for ideal wear in any season. Made from 50% cotton and 50% polyester.",
+            description: "Polera de manga larga Turbina. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L.",
             images: [
                 '1740280-00-A_0_2000.jpg',
                 '1740280-00-A_1.jpg',
@@ -104,14 +111,14 @@ export const initialData: SeedData = {
             stock: 50,
             price: 45,
             sizes: ['XS','S','M','L'],
-            slug: "men_turbine_long_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Turbine Long Sleeve Tee",
+            slug: "polera-manga-larga-turbina-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de manga larga Turbina",
             gender: 'men'
         },
         {
-            description: "Introducing the Tesla Turbine Collection. Designed for style, comfort and everyday lifestyle, the Men's Turbine Short Sleeve Tee features a subtle, water-based Tesla wordmark across the chest and our T logo below the back collar. The lightweight material is double-dyed, creating a soft, casual style for ideal wear in any season. Made from 50% cotton and 50% polyester.",
+            description: "Polera de manga corta Turbina. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas M, L, XL, XXL.",
             images: [
                 '1741416-00-A_0_2000.jpg',
                 '1741416-00-A_1.jpg',
@@ -119,14 +126,14 @@ export const initialData: SeedData = {
             stock: 50,
             price: 40,
             sizes: ['M','L','XL','XXL'],
-            slug: "men_turbine_short_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Turbine Short Sleeve Tee",
+            slug: "polera-manga-corta-turbina-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de manga corta Turbina",
             gender: 'men'
         },
         {
-            description: "Designed for comfort, the Cybertruck Owl Tee is made from 100% cotton and features our signature Cybertruck icon on the back.",
+            description: "Polera estampada con búho. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas M, L, XL, XXL.",
             images: [
                 '7654393-00-A_2_2000.jpg',
                 '7654393-00-A_3.jpg',
@@ -134,14 +141,14 @@ export const initialData: SeedData = {
             stock: 0,
             price: 35,
             sizes: ['M','L','XL','XXL'],
-            slug: "men_cybertruck_owl_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Cybertruck Owl Tee",
+            slug: "polera-estampada-buho-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera estampada con búho",
             gender: 'men'
         },
         {
-            description: "Inspired by our fully integrated home solar and storage system, the Tesla Solar Roof Tee advocates for clean, sustainable energy wherever you go. Designed for fit, comfort and style, the tee features an aerial view of our seamless Solar Roof design on the front with our signature T logo above 'Solar Roof' on the back. Made from 100% Peruvian cotton.",
+            description: "Polera con diseño de energía solar. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas S, M, L, XL.",
             images: [
                 '1703767-00-A_0_2000.jpg',
                 '1703767-00-A_1.jpg',
@@ -149,14 +156,14 @@ export const initialData: SeedData = {
             stock: 15,
             price: 35,
             sizes: ['S','M','L','XL'],
-            slug: "men_solar_roof_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Solar Roof Tee",
+            slug: "polera-diseno-energia-solar-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera con diseño de energía solar",
             gender: 'men'
         },
         {
-            description: "Inspired by the world’s most unlimited resource, the Let the Sun Shine Tee highlights our fully integrated home solar and storage system. Designed for fit, comfort and style, the tee features a sunset graphic along with our Tesla wordmark on the front and our signature T logo printed above 'Solar Roof' on the back. Made from 100% Peruvian cotton.",
+            description: "Polera Que brille el sol. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, XL, XXL.",
             images: [
                 '1700280-00-A_0_2000.jpg',
                 '1700280-00-A_1.jpg',
@@ -164,14 +171,14 @@ export const initialData: SeedData = {
             stock: 17,
             price: 35,
             sizes: ['XS','S','XL','XXL'],
-            slug: "men_let_the_sun_shine_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Let the Sun Shine Tee",
+            slug: "polera-que-brille-el-sol-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera Que brille el sol",
             gender: 'men'
         },
         {
-            description: "Designed for fit, comfort and style, the Men's 3D Large Wordmark Tee is made from 100% Peruvian cotton with a 3D silicone-printed Tesla wordmark printed across the chest.",
+            description: "Polera con logotipo grande. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '8764734-00-A_0_2000.jpg',
                 '8764734-00-A_1.jpg',
@@ -179,14 +186,14 @@ export const initialData: SeedData = {
             stock: 12,
             price: 35,
             sizes: ['XS','S','M'],
-            slug: "men_3d_large_wordmark_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's 3D Large Wordmark Tee",
+            slug: "polera-logotipo-grande-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera con logotipo grande",
             gender: 'men'
         },
         {
-            description: "Designed for fit, comfort and style, the Tesla T Logo Tee is made from 100% Peruvian cotton and features a silicone-printed T Logo on the left chest.",
+            description: "Polera con logotipo T. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S.",
             images: [
                 '7652426-00-A_0_2000.jpg',
                 '7652426-00-A_1.jpg',
@@ -194,14 +201,14 @@ export const initialData: SeedData = {
             stock: 5,
             price: 35,
             sizes: ['XS','S'],
-            slug: "men_3d_t_logo_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's 3D T Logo Tee",
+            slug: "polera-logotipo-letra-t-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera con logotipo T",
             gender: 'men'
         },
         {
-            description: "Designed for comfort and style in any size, the Tesla Small Wordmark Tee is made from 100% Peruvian cotton and features a 3D silicone-printed wordmark on the left chest.",
+            description: "Polera con logotipo pequeño. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '8528839-00-A_0_2000.jpg',
                 '8528839-00-A_2.jpg',
@@ -209,14 +216,14 @@ export const initialData: SeedData = {
             stock: 2,
             price: 35,
             sizes: ['XS','S','M'],
-            slug: "men_3d_small_wordmark_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men’s 3D Small Wordmark Tee",
+            slug: "polera-logotipo-pequeno-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera con logotipo pequeño",
             gender: 'men'
         },
         {
-            description: "Designed to celebrate Tesla's incredible performance mode, the Plaid Mode Tee features great fit, comfort and style. Made from 100% cotton, it's the next best thing to riding shotgun at the Nürburgring.",
+            description: "Polera estilo tartán. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1549268-00-A_0_2000.jpg',
                 '1549268-00-A_2.jpg',
@@ -224,14 +231,14 @@ export const initialData: SeedData = {
             stock: 82,
             price: 35,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "men_plaid_mode_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Plaid Mode Tee",
+            slug: "polera-cuadros-tartan-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera estilo tartán",
             gender: 'men'
         },
         {
-            description: "Inspired by our popular home battery, the Tesla Powerwall Tee is made from 100% cotton and features the phrase 'Pure Energy' under our signature logo in the back. Designed for fit, comfort and style, the exclusive tee promotes sustainable energy in any environment.",
+            description: "Polera de energía. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XL, XXL.",
             images: [
                 '9877034-00-A_0_2000.jpg',
                 '9877034-00-A_2.jpg',
@@ -239,14 +246,14 @@ export const initialData: SeedData = {
             stock: 24,
             price: 35,
             sizes: ['XL','XXL'],
-            slug: "men_powerwall_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Powerwall Tee",
+            slug: "polera-energia-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de energía",
             gender: 'men'
         },
         {
-            description: "Inspired by Tesla Battery Day and featuring the unveiled tabless battery cell, Battery Day Tee celebrates the future of energy storage and cell manufacturing. Designed for fit, comfort and style, Battery Day Tee is made from 100% cotton with a stylized cell printed across the chest. Made in Peru.",
+            description: "Polera Día de la Batería. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, XXL.",
             images: [
                 '1633802-00-A_0_2000.jpg',
                 '1633802-00-A_2.jpg',
@@ -254,14 +261,14 @@ export const initialData: SeedData = {
             stock: 5,
             price: 30,
             sizes: ['XS','S','XXL'],
-            slug: "men_battery_day_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Battery Day Tee",
+            slug: "polera-dia-de-la-bateria-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera Día de la Batería",
             gender: 'men'
         },
         {
-            description: "Designed for exceptional comfort and inspired by the Cybertruck unveil event, the Cybertruck Bulletproof Tee is made from 100% cotton and features our signature Cybertruck icon on the back.",
+            description: "Polera gráfica para hombre. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas M, L.",
             images: [
                 '7654399-00-A_0_2000.jpg',
                 '7654399-00-A_1.jpg',
@@ -269,14 +276,14 @@ export const initialData: SeedData = {
             stock: 150,
             price: 30,
             sizes: ['M','L'],
-            slug: "men_cybertruck_bulletproof_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men’s Cybertruck Bulletproof Tee",
+            slug: "polera-grafica-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera gráfica para hombre",
             gender: 'men'
         },
         {
-            description: "Inspired by the Model Y order confirmation graphic, the limited edition Haha Yes Tee is designed for comfort and style. Made from 100% Peruvian cotton and featuring the Tesla wordmark across the chest, the exclusive tee will commemorate your order for years to come.",
+            description: "Polera edición especial. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '7652410-00-A_0.jpg',
                 '7652410-00-A_1_2000.jpg',
@@ -284,14 +291,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 35,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "men_haha_yes_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Haha Yes Tee",
+            slug: "polera-edicion-especial-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera edición especial",
             gender: 'men'
         },
         {
-            description: "Designed for fit, comfort and style, the limited edition S3XY Tee is made from 100% cotton with a 3D silicone-printed “S3XY” logo across the chest. Made in Peru. Available in black.",
+            description: "Polera con diseño geométrico. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L.",
             images: [
                 '8764600-00-A_0_2000.jpg',
                 '8764600-00-A_2.jpg',
@@ -299,14 +306,14 @@ export const initialData: SeedData = {
             stock: 34,
             price: 35,
             sizes: ['XS','S','M','L'],
-            slug: "men_s3xy_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's S3XY Tee",
+            slug: "polera-diseno-geometrico-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera con diseño geométrico",
             gender: 'men'
         },
         {
-            description: "Designed for fit, comfort and style, the Men's 3D Wordmark Long Sleeve Tee is made from 100% cotton and features an understated wordmark logo on the left chest.",
+            description: "Polera de manga larga con logotipo. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XL, XXL.",
             images: [
                 '8764813-00-A_0_2000.jpg',
                 '8764813-00-A_1.jpg',
@@ -314,14 +321,14 @@ export const initialData: SeedData = {
             stock: 15,
             price: 40,
             sizes: ['XL','XXL'],
-            slug: "men_3d_wordmark_long_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's 3D Wordmark Long Sleeve Tee",
+            slug: "polera-manga-larga-logotipo-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de manga larga con logotipo",
             gender: 'men'
         },
         {
-            description: "Designed for fit, comfort and style, the Men's 3D T Logo Long Sleeve Tee is made from 100% cotton and features an understated T logo on the left chest.",
+            description: "Polera de manga larga con logotipo T. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, XXL.",
             images: [
                 '8529198-00-A_0_2000.jpg',
                 '8529198-00-A_1.jpg',
@@ -329,14 +336,14 @@ export const initialData: SeedData = {
             stock: 12,
             price: 40,
             sizes: ['XS','XXL'],
-            slug: "men_3d_t_logo_long_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's 3D T Logo Long Sleeve Tee",
+            slug: "polera-manga-larga-logotipo-t-hombre",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de manga larga con logotipo T",
             gender: 'men'
         },
         {
-            description: "Introducing the Tesla Raven Collection. The Men's Raven Lightweight Hoodie has a premium, relaxed silhouette made from a sustainable bamboo cotton blend. The hoodie features subtle thermoplastic polyurethane Tesla logos across the chest and on the sleeve with a french terry interior for versatility in any season. Made from 70% bamboo and 30% cotton.",
+            description: "Polerón liviano con capucha. Prenda abrigada y cómoda, ideal para los días frescos, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740245-00-A_0_2000.jpg',
                 '1740245-00-A_1.jpg',
@@ -344,14 +351,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 115,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "men_raven_lightweight_hoodie",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "Men's Raven Lightweight Hoodie",
+            slug: "chompa-liviana-capucha-hombre",
+            type: 'chompas',
+            tags: ["polerón"],
+            title: "Polerón liviano con capucha",
             gender: 'men'
         },
         {
-            description: "Introducing the Tesla Chill Collection. The Chill Pullover Hoodie has a premium, heavyweight exterior and soft fleece interior for comfort in any season. The unisex hoodie features subtle thermoplastic polyurethane Tesla logos across the chest and on the sleeve, a double layer single seam hood and pockets with custom matte zipper pulls. Made from 60% cotton and 40% recycled polyester.",
+            description: "Polerón clásico con capucha unisex. Prenda abrigada y cómoda, ideal para los días frescos, pensada para todas las personas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740051-00-A_0_2000.jpg',
                 '1740051-00-A_1.jpg',
@@ -359,14 +366,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 130,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "chill_pullover_hoodie",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "Chill Pullover Hoodie",
+            slug: "chompa-clasica-capucha-unisex",
+            type: 'chompas',
+            tags: ["polerón"],
+            title: "Polerón clásico con capucha unisex",
             gender: 'unisex'
         },
         {
-            description: "Introducing the Tesla Chill Collection. The Men's Chill Full Zip Hoodie has a premium, heavyweight exterior and soft fleece interior for comfort in any season. The hoodie features subtle thermoplastic polyurethane Tesla logos on the left chest and sleeve, a double layer single seam hood and pockets with custom matte zipper pulls. Made from 60% cotton and 40% recycled polyester.",
+            description: "Polerón con cierre completo. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, L, XL, XXL.",
             images: [
                 '1741111-00-A_0_2000.jpg',
                 '1741111-00-A_1.jpg',
@@ -374,14 +381,14 @@ export const initialData: SeedData = {
             stock: 100,
             price: 85,
             sizes: ['XS','L','XL','XXL'],
-            slug: "men_chill_full_zip_hoodie",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Chill Full Zip Hoodie",
+            slug: "chompa-cierre-completo-hombre",
+            type: 'chompas',
+            tags: ["polera"],
+            title: "Polerón con cierre completo",
             gender: 'men'
         },
         {
-            description: "Introducing the Tesla Chill Collection. The Men’s Chill Quarter Zip Pullover has a premium, heavyweight exterior and soft fleece interior for comfort in any season. The pullover features subtle thermoplastic polyurethane Tesla logos on the left chest and below the back collar, as well as a custom matte zipper pull. Made from 60% cotton and 40% recycled polyester.",
+            description: "Polerón gris de medio cierre. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '1740140-00-A_0_2000.jpg',
                 '1740140-00-A_1.jpg',
@@ -389,14 +396,14 @@ export const initialData: SeedData = {
             stock: 7,
             price: 85,
             sizes: ['XS','S','M'],
-            slug: "men_chill_quarter_zip_pullover_-_gray",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Chill Quarter Zip Pullover - Gray",
+            slug: "chompa-gris-medio-cierre-hombre",
+            type: 'chompas',
+            tags: ["polera"],
+            title: "Polerón gris de medio cierre",
             gender: 'men'
         },
         {
-            description: "Introducing the Tesla Chill Collection. The Men’s Chill Quarter Zip Pullover has a premium, heavyweight exterior and soft fleece interior for comfort in any season. The pullover features subtle thermoplastic polyurethane Tesla logos on the left chest and below the back collar, as well as a custom matte zipper pull. Made from 60% cotton and 40% recycled polyester.",
+            description: "Polerón blanco de medio cierre. Prenda versátil y cómoda para el uso diario, pensada para hombres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L.",
             images: [
                 '1740145-00-A_2_2000.jpg',
                 '1740145-00-A_1.jpg',
@@ -404,14 +411,14 @@ export const initialData: SeedData = {
             stock: 15,
             price: 85,
             sizes: ['XS','S','M','L'],
-            slug: "men_chill_quarter_zip_pullover_-_white",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Men's Chill Quarter Zip Pullover - White",
+            slug: "chompa-blanca-medio-cierre-hombre",
+            type: 'chompas',
+            tags: ["polera"],
+            title: "Polerón blanco de medio cierre",
             gender: 'men'
         },
         {
-            description: "The Unisex 3D Large Wordmark Pullover Hoodie features soft fleece and an adjustable, jersey-lined hood for comfort and coverage. Designed in a unisex style, the pullover hoodie includes a tone-on-tone 3D silicone-printed wordmark across the chest.",
+            description: "Polerón con logotipo grande. Prenda abrigada y cómoda, ideal para los días frescos, pensada para todas las personas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, XL, XXL.",
             images: [
                 '8529107-00-A_0_2000.jpg',
                 '8529107-00-A_1.jpg',
@@ -419,14 +426,14 @@ export const initialData: SeedData = {
             stock: 15,
             price: 70,
             sizes: ['XS','S','XL','XXL'],
-            slug: "3d_large_wordmark_pullover_hoodie",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "3D Large Wordmark Pullover Hoodie",
+            slug: "chompa-logotipo-grande-unisex",
+            type: 'chompas',
+            tags: ["polerón"],
+            title: "Polerón con logotipo grande",
             gender: 'unisex'
         },
         {
-            description: "As with the iconic Tesla logo, the Cybertruck Graffiti Hoodie is a classic in the making. Unisex style featuring soft fleece and an adjustable, jersey-lined hood for comfortable coverage.",
+            description: "Polerón con diseño urbano. Prenda abrigada y cómoda, ideal para los días frescos, pensada para todas las personas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '7654420-00-A_0_2000.jpg',
                 '7654420-00-A_1_2000.jpg',
@@ -434,14 +441,14 @@ export const initialData: SeedData = {
             stock: 13,
             price: 60,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "cybertruck_graffiti_hoodie",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "Cybertruck Graffiti Hoodie",
+            slug: "chompa-diseno-urbano-unisex",
+            type: 'chompas',
+            tags: ["polerón"],
+            title: "Polerón con diseño urbano",
             gender: 'unisex'
         },
         {
-            description: "The Relaxed T Logo Hat is a classic silhouette combined with modern details, featuring a 3D T logo and a custom metal buckle closure. The ultrasoft design is flexible and abrasion resistant, while the inner sweatband includes quilted padding for extra comfort and moisture wicking. The visor is fully made from recycled plastic bottles. 100% Cotton.",
+            description: "Gorra con logotipo T. Accesorio práctico y versátil para completar tu estilo, pensada para todas las personas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1657932-00-A_0_2000.jpg',
                 '1657932-00-A_1.jpg',
@@ -449,14 +456,14 @@ export const initialData: SeedData = {
             stock: 11,
             price: 30,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "relaxed_t_logo_hat",
-            type: 'hats',
-            tags: ['hats'],
-            title: "Relaxed T Logo Hat",
+            slug: "gorra-logotipo-t-unisex",
+            type: 'gorras',
+            tags: ["accesorios"],
+            title: "Gorra con logotipo T",
             gender: 'unisex'
         },
         {
-            description: "The Relaxed T Logo Hat is a classic silhouette combined with modern details, featuring a 3D T logo and a custom metal buckle closure. The ultrasoft design is flexible and abrasion resistant, while the inner sweatband includes quilted padding for extra comfort and moisture wicking. The visor is fully made from recycled plastic bottles. 100% Cotton.",
+            description: "Gorro térmico con puño. Accesorio práctico y versátil para completar tu estilo, pensada para todas las personas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740417-00-A_0_2000.jpg',
                 '1740417-00-A_1.jpg',
@@ -464,14 +471,14 @@ export const initialData: SeedData = {
             stock: 13,
             price: 35,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "thermal_cuffed_beanie",
-            type: 'hats',
-            tags: ['hats'],
-            title: "Thermal Cuffed Beanie",
+            slug: "gorro-termico-con-puno-unisex",
+            type: 'gorros',
+            tags: ["accesorios"],
+            title: "Gorro térmico con puño",
             gender: 'unisex'
         },
         {
-            description: "The Women's Cropped Puffer Jacket features a uniquely cropped silhouette for the perfect, modern style while on the go during the cozy season ahead. The puffer features subtle silicone injected Tesla logos below the back collar and on the right sleeve, custom matte metal zipper pulls and a soft, fleece lined collar. Made from 87% nylon and 13% polyurethane.",
+            description: "Chaqueta acolchada corta para mujer. Prenda abrigada y cómoda, ideal para los días frescos, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '1740535-00-A_0_2000.jpg',
                 '1740535-00-A_1.jpg',
@@ -479,14 +486,14 @@ export const initialData: SeedData = {
             stock: 85,
             price: 225,
             sizes: ['XS','S','M'],
-            slug: "women_cropped_puffer_jacket",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "Women's Cropped Puffer Jacket",
+            slug: "chaqueta-acolchada-corta-mujer",
+            type: 'chaquetas',
+            tags: ["polerón"],
+            title: "Chaqueta acolchada corta para mujer",
             gender: 'women'
         },
         {
-            description: "Introducing the Tesla Chill Collection. The Women's Chill Half Zip Cropped Hoodie has a premium, soft fleece exterior and cropped silhouette for comfort in everyday lifestyle. The hoodie features an elastic hem that gathers at the waist, subtle thermoplastic polyurethane Tesla logos along the hood and on the sleeve, a double layer single seam hood and a custom ring zipper pull. Made from 60% cotton and 40% recycled polyester.",
+            description: "Polerón corto de medio cierre para mujer. Prenda abrigada y cómoda, ideal para los días frescos, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, XXL.",
             images: [
                 '1740226-00-A_0_2000.jpg',
                 '1740226-00-A_1.jpg',
@@ -494,14 +501,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 130,
             sizes: ['XS','S','M','XXL'],
-            slug: "women_chill_half_zip_cropped_hoodie",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "Women's Chill Half Zip Cropped Hoodie",
+            slug: "chompa-corta-medio-cierre-mujer",
+            type: 'chompas',
+            tags: ["polerón"],
+            title: "Polerón corto de medio cierre para mujer",
             gender: 'women'
         },
         {
-            description: "Introducing the Tesla Raven Collection. The Women's Raven Slouchy Crew Sweatshirt has a premium, relaxed silhouette made from a sustainable bamboo cotton blend. The slouchy crew features a subtle thermoplastic polyurethane Tesla wordmark on the left sleeve and a french terry interior for a cozy look and feel in every season. Pair it with your Raven Joggers or favorite on the go fit. Made from 70% bamboo and 30% cotton.",
+            description: "Sudadera holgada para mujer. Prenda abrigada y cómoda, ideal para los días frescos, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740260-00-A_0_2000.jpg',
                 '1740260-00-A_1.jpg',
@@ -509,14 +516,14 @@ export const initialData: SeedData = {
             stock: 9,
             price: 110,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "women_raven_slouchy_crew_sweatshirt",
-            type: 'hoodies',
-            tags: ['hoodie'],
-            title: "Women's Raven Slouchy Crew Sweatshirt",
+            slug: "chompa-holgada-mujer",
+            type: 'chompas',
+            tags: ["polerón"],
+            title: "Sudadera holgada para mujer",
             gender: 'women'
         },
         {
-            description: "Introducing the Tesla Turbine Collection. Designed for style, comfort and everyday lifestyle, the Women's Turbine Cropped Long Sleeve Tee features a subtle, water-based Tesla wordmark across the chest and our T logo below the back collar. The lightweight material is double-dyed, creating a soft, casual style with a cropped silhouette. Made from 50% cotton and 50%",
+            description: "Polera corta de manga larga para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740290-00-A_0_2000.jpg',
                 '1740290-00-A_1.jpg',
@@ -524,14 +531,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 45,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "women_turbine_cropped_long_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Turbine Cropped Long Sleeve Tee",
+            slug: "polera-corta-manga-larga-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera corta de manga larga para mujer",
             gender: 'women'
         },
         {
-            description: "ntroducing the Tesla Turbine Collection. Designed for style, comfort and everyday lifestyle, the Women's Turbine Cropped Short Sleeve Tee features a subtle, water-based Tesla wordmark across the chest and our T logo below the back collar. The lightweight material is double-dyed, creating a soft, casual style with a cropped silhouette. Made from 50% cotton and 50% polyester.",
+            description: "Polera corta de manga corta para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S.",
             images: [
                 '1741441-00-A_0_2000.jpg',
                 '1741441-00-A_1.jpg',
@@ -539,14 +546,14 @@ export const initialData: SeedData = {
             stock: 0,
             price: 40,
             sizes: ['XS','S'],
-            slug: "women_turbine_cropped_short_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Turbine Cropped Short Sleeve Tee",
+            slug: "polera-corta-manga-corta-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera corta de manga corta para mujer",
             gender: 'women'
         },
         {
-            description: "Designed for style and comfort, the ultrasoft Women's T Logo Short Sleeve Scoop Neck Tee features a tonal 3D silicone-printed T logo on the left chest. Made of 50% Peruvian cotton and 50% Peruvian viscose.",
+            description: "Polera de escote redondo para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '8765090-00-A_0_2000.jpg',
                 '8765090-00-A_1.jpg',
@@ -554,14 +561,14 @@ export const initialData: SeedData = {
             stock: 30,
             price: 35,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "women_t_logo_short_sleeve_scoop_neck_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's T Logo Short Sleeve Scoop Neck Tee",
+            slug: "polera-escote-redondo-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de escote redondo para mujer",
             gender: 'women'
         },
         {
-            description: "Designed for style and comfort, the ultrasoft Women's T Logo Long Sleeve Scoop Neck Tee features a tonal 3D silicone-printed T logo on the left chest. Made of 50% Peruvian cotton and 50% Peruvian viscose.",
+            description: "Polera de manga larga con escote redondo. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, L, XL, XXL.",
             images: [
                 '8765100-00-A_0_2000.jpg',
                 '8765100-00-A_1.jpg',
@@ -569,14 +576,14 @@ export const initialData: SeedData = {
             stock: 16,
             price: 40,
             sizes: ['XS','S','L','XL','XXL'],
-            slug: "women_t_logo_long_sleeve_scoop_neck_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's T Logo Long Sleeve Scoop Neck Tee",
+            slug: "polera-manga-larga-escote-redondo-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de manga larga con escote redondo",
             gender: 'women'
         },
         {
-            description: "Designed for style and comfort, the Women's Small Wordmark Short Sleeve V-Neck Tee features a tonal 3D silicone-printed wordmark on the left chest. Made of 100% Peruvian cotton.",
+            description: "Polera de cuello V para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '8765120-00-A_0_2000.jpg',
                 '8765120-00-A_1.jpg',
@@ -584,14 +591,14 @@ export const initialData: SeedData = {
             stock: 18,
             price: 35,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "women_small_wordmark_short_sleeve_v-neck_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Small Wordmark Short Sleeve V-Neck Tee",
+            slug: "polera-cuello-v-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de cuello V para mujer",
             gender: 'women'
         },
         {
-            description: "Designed for style and comfort, the Women's Large Wordmark Short Sleeve Crew Neck Tee features a tonal 3D silicone-printed wordmark across the chest. Made of 100% Peruvian pima cotton.",
+            description: "Polera de cuello redondo con logotipo grande. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XL, XXL.",
             images: [
                 '8765115-00-A_0_2000.jpg',
                 '8765115-00-A_1.jpg',
@@ -599,14 +606,14 @@ export const initialData: SeedData = {
             stock: 5,
             price: 35,
             sizes: ['XL','XXL'],
-            slug: "women_large_wordmark_short_sleeve_crew_neck_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Large Wordmark Short Sleeve Crew Neck Tee",
+            slug: "polera-cuello-redondo-logotipo-grande-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera de cuello redondo con logotipo grande",
             gender: 'women'
         },
         {
-            description: "Designed to celebrate Tesla's incredible performance mode, the Plaid Mode Tee features great fit, comfort and style. Made from 100% cotton, it's the next best thing to riding shotgun at the Nürburgring.",
+            description: "Polera estilo tartán para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas S, M.",
             images: [
                 '1549275-00-A_0_2000.jpg',
                 '1549275-00-A_1.jpg',
@@ -614,14 +621,14 @@ export const initialData: SeedData = {
             stock: 16,
             price: 35,
             sizes: ['S','M'],
-            slug: "women_plaid_mode_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Plaid Mode Tee",
+            slug: "polera-cuadros-tartan-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera estilo tartán para mujer",
             gender: 'women'
         },
         {
-            description: "Inspired by our popular home battery, the Tesla Powerwall Tee is made from 100% cotton and features the phrase 'Pure Energy' under our signature logo in the back. Designed for fit, comfort and style, the exclusive tee promotes sustainable energy in any",
+            description: "Polera estampada para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '9877040-00-A_0_2000.jpg',
                 '9877040-00-A_1.jpg',
@@ -629,14 +636,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 130,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "women_powerwall_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women’s Powerwall Tee",
+            slug: "polera-estampada-mujer",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera estampada para mujer",
             gender: 'women'
         },
         {
-            description: "Fully customized and uniquely styled, the Women's Corp Jacket features a silicone-printed 'T' logo on the left chest and prominent Tesla wordmark across the back.",
+            description: "Chaqueta urbana para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas M, L, XL, XXL.",
             images: [
                 '5645680-00-A_0_2000.jpg',
                 '5645680-00-A_3.jpg',
@@ -644,14 +651,14 @@ export const initialData: SeedData = {
             stock: 3,
             price: 90,
             sizes: ['M','L','XL','XXL'],
-            slug: "women_corp_jacket",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Corp Jacket",
+            slug: "chaqueta-urbana-mujer",
+            type: 'chaquetas',
+            tags: ["polera"],
+            title: "Chaqueta urbana para mujer",
             gender: 'women'
         },
         {
-            description: "Introducing the Tesla Raven Collection. The Women's Raven Joggers have a premium, relaxed silhouette made from a sustainable bamboo cotton blend. The joggers feature a subtle thermoplastic polyurethane Tesla wordmark and T logo and a french terry interior for a cozy look and feel in every season. Pair them with your Raven Slouchy Crew Sweatshirt, Raven Lightweight Zip Up Jacket or other favorite on the go fit. Made from 70% bamboo and 30% cotton.",
+            description: "Pantalón jogger para mujer. Prenda versátil y cómoda para el uso diario, pensada para mujeres y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M, L, XL, XXL.",
             images: [
                 '1740270-00-A_0_2000.jpg',
                 '1740270-00-A_1.jpg',
@@ -659,14 +666,14 @@ export const initialData: SeedData = {
             stock: 162,
             price: 100,
             sizes: ['XS','S','M','L','XL','XXL'],
-            slug: "women_raven_joggers",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Women's Raven Joggers",
+            slug: "pantalon-deportivo-mujer",
+            type: 'pantalones',
+            tags: ["polera"],
+            title: "Pantalón jogger para mujer",
             gender: 'women'
         },
         {
-            description: "Designed for fit, comfort and style, the Kids Cybertruck Graffiti Long Sleeve Tee features a water-based Cybertruck graffiti wordmark across the chest, a Tesla wordmark down the left arm and our signature T logo on the back collar. Made from 50% cotton and 50% polyester.",
+            description: "Polera infantil de manga larga. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '1742694-00-A_1_2000.jpg',
                 '1742694-00-A_3.jpg',
@@ -674,14 +681,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 30,
             sizes: ['XS','S','M'],
-            slug: "kids_cybertruck_long_sleeve_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Cybertruck Long Sleeve Tee",
+            slug: "polera-manga-larga-infantil",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera infantil de manga larga",
             gender: 'kid'
         },
         {
-            description: "The Kids Scribble T Logo Tee is made from 100% Peruvian cotton and features a Tesla T sketched logo for every young artist to wear.",
+            description: "Polera infantil con dibujo. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '8529312-00-A_0_2000.jpg',
                 '8529312-00-A_1.jpg',
@@ -689,14 +696,14 @@ export const initialData: SeedData = {
             stock: 0,
             price: 25,
             sizes: ['XS','S','M'],
-            slug: "kids_scribble_t_logo_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Scribble T Logo Tee",
+            slug: "polera-infantil-dibujo",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera infantil con dibujo",
             gender: 'kid'
         },
         {
-            description: "The Kids Cybertruck Tee features the iconic Cybertruck graffiti wordmark and is made from 100% Peruvian cotton for maximum comfort.",
+            description: "Polera infantil estampada. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '8529342-00-A_0_2000.jpg',
                 '8529342-00-A_1.jpg',
@@ -704,14 +711,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 25,
             sizes: ['XS','S','M'],
-            slug: "kids_cybertruck_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Cybertruck Tee",
+            slug: "polera-infantil-estampada",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera infantil estampada",
             gender: 'kid'
         },
         {
-            description: "The refreshed Kids Racing Stripe Tee is made from 100% Peruvian cotton, featuring a newly enhanced racing stripe with a brushed Tesla wordmark that's perfect for any speed racer.",
+            description: "Polera infantil con franjas. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '8529354-00-A_0_2000.jpg',
                 '8529354-00-A_1.jpg',
@@ -719,14 +726,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 30,
             sizes: ['XS','S','M'],
-            slug: "kids_racing_stripe_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Racing Stripe Tee",
+            slug: "polera-infantil-franjas",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera infantil con franjas",
             gender: 'kid'
         },
         {
-            description: "Designed for fit, comfort and style, the Tesla T Logo Tee is made from 100% Peruvian cotton and features a silicone-printed T Logo on the left chest.",
+            description: "Polera infantil con logotipo T. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '7652465-00-A_0_2000.jpg',
                 '7652465-00-A_1.jpg',
@@ -734,14 +741,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 30,
             sizes: ['XS','S','M'],
-            slug: "kids_3d_t_logo_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids 3D T Logo Tee",
+            slug: "polera-infantil-logotipo-t",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera infantil con logotipo T",
             gender: 'kid'
         },
         {
-            description: "The checkered tee is made from long grain, GMO free Peruvian cotton. Peru is the only country in the world where cotton is picked by hand on a large scale. The 4,500-year-old tradition prevents damage to the fiber during the picking process and removes the need to use chemicals to open the cotton plants before harvest. This environmentally friendly process results in cotton that is soft, strong, and lustrous – and the tee will get even softer with every wash.",
+            description: "Polera infantil a cuadros. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '100042307_0_2000.jpg',
                 '100042307_alt_2000.jpg',
@@ -749,14 +756,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 30,
             sizes: ['XS','S','M'],
-            slug: "kids_checkered_tee",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Checkered Tee",
+            slug: "polera-infantil-cuadros",
+            type: 'poleras',
+            tags: ["polera"],
+            title: "Polera infantil a cuadros",
             gender: 'kid'
         },
         {
-            description: "For the future space traveler with discerning taste, a soft, cotton onesie with snap closure bottom. Clear labeling provided in case of contact with a new spacefaring civilization. 100% Cotton. Made in Peru",
+            description: "Body Hecho en la Tierra. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S.",
             images: [
                 '1473809-00-A_1_2000.jpg',
                 '1473809-00-A_alt.jpg',
@@ -764,14 +771,14 @@ export const initialData: SeedData = {
             stock: 16,
             price: 25,
             sizes: ['XS','S'],
-            slug: "made_on_earth_by_humans_onesie",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Made on Earth by Humans Onesie",
+            slug: "enterizo-hecho-en-la-tierra-infantil",
+            type: 'enterizos',
+            tags: ["polera"],
+            title: "Body Hecho en la Tierra",
             gender: 'kid'
         },
         {
-            description: "The Kids Scribble T Logo Onesie is made from 100% Peruvian cotton and features a Tesla T sketched logo for every little artist to wear.",
+            description: "Body infantil con dibujo. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S.",
             images: [
                 '8529387-00-A_0_2000.jpg',
                 '8529387-00-A_1.jpg',
@@ -779,14 +786,14 @@ export const initialData: SeedData = {
             stock: 0,
             price: 30,
             sizes: ['XS','S'],
-            slug: "scribble_t_logo_onesie",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Scribble T Logo Onesie",
+            slug: "enterizo-infantil-dibujo",
+            type: 'enterizos',
+            tags: ["polera"],
+            title: "Body infantil con dibujo",
             gender: 'kid'
         },
         {
-            description: "Show your commitment to sustainable energy with this cheeky onesie for your young one. Note: Does not prevent emissions. 100% Cotton. Made in Peru.",
+            description: "Body infantil Casi cero emisiones. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S.",
             images: [
                 '1473834-00-A_2_2000.jpg',
                 '1473829-00-A_2_2000.jpg',
@@ -794,14 +801,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 30,
             sizes: ['XS','S'],
-            slug: "zero_emissions_(almost)_onesie",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Zero Emissions (Almost) Onesie",
+            slug: "enterizo-infantil-casi-cero-emisiones",
+            type: 'enterizos',
+            tags: ["polera"],
+            title: "Body infantil Casi cero emisiones",
             gender: 'kid'
         },
         {
-            description: "Wear your Kids Cyberquad Bomber Jacket during your adventures on Cyberquad for Kids. The bomber jacket features a graffiti-style illustration of our Cyberquad silhouette and wordmark. With three zippered pockets and our signature T logo and Tesla wordmark printed along the sleeves, Kids Cyberquad Bomber Jacket is perfect for wherever the trail takes you. Made from 60% cotton and 40% polyester.",
+            description: "Chaqueta bomber infantil. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '1742702-00-A_0_2000.jpg',
                 '1742702-00-A_1.jpg',
@@ -809,14 +816,14 @@ export const initialData: SeedData = {
             stock: 10,
             price: 65,
             sizes: ['XS','S','M'],
-            slug: "kids_cyberquad_bomber_jacket",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Cyberquad Bomber Jacket",
+            slug: "chaqueta-bomber-infantil",
+            type: 'chaquetas',
+            tags: ["polera"],
+            title: "Chaqueta bomber infantil",
             gender: 'kid'
         },
         {
-            description: "Cruise the playground in style with the Kids Corp Jacket. Modeled after the original Tesla Corp Jacket, the Kids Corp Jacket features the same understated style and high-quality materials but at a pint-sized scale.",
+            description: "Chaqueta urbana infantil. Prenda versátil y cómoda para el uso diario, pensada para niños y niñas y fácil de combinar en distintas temporadas. Disponible en tallas XS, S, M.",
             images: [
                 '1506211-00-A_0_2000.jpg',
                 '1506211-00-A_1_2000.jpg',
@@ -824,10 +831,10 @@ export const initialData: SeedData = {
             stock: 10,
             price: 30,
             sizes: ['XS','S','M'],
-            slug: "kids_corp_jacket",
-            type: 'shirts',
-            tags: ['shirt'],
-            title: "Kids Corp Jacket",
+            slug: "chaqueta-urbana-infantil",
+            type: 'chaquetas',
+            tags: ["polera"],
+            title: "Chaqueta urbana infantil",
             gender: 'kid'
         },
     ]

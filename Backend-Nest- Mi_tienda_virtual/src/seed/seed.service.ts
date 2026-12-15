@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ProductsService } from './../products/products.service';
 import { initialData } from './data/seed-data';
 import { User } from '../auth/entities/user.entity';
+import { Cart, CartItem, Order, OrderItem } from '../orders/entities';
 
 
 @Injectable()
@@ -13,7 +14,9 @@ export class SeedService {
     private readonly productsService: ProductsService,
 
     @InjectRepository( User )
-    private readonly userRepository: Repository<User>
+    private readonly userRepository: Repository<User>,
+
+    private readonly dataSource: DataSource,
   ) {}
 
 
@@ -29,6 +32,26 @@ export class SeedService {
 
   private async deleteTables() {
 
+    await this.dataSource.manager
+      .createQueryBuilder()
+      .delete()
+      .from(CartItem)
+      .execute();
+    await this.dataSource.manager
+      .createQueryBuilder()
+      .delete()
+      .from(Cart)
+      .execute();
+    await this.dataSource.manager
+      .createQueryBuilder()
+      .delete()
+      .from(OrderItem)
+      .execute();
+    await this.dataSource.manager
+      .createQueryBuilder()
+      .delete()
+      .from(Order)
+      .execute();
     await this.productsService.deleteAllProducts();
 
     const queryBuilder = this.userRepository.createQueryBuilder();

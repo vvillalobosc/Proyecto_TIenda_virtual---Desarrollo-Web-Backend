@@ -6,7 +6,7 @@ interface ChartProps {
 }
 
 const Chart: React.FC<ChartProps> = ({ title, data }) => {
-  const maxValue = Math.max(...data.map(d => d.value));
+  const maxValue = Math.max(1, ...data.map(d => d.value));
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">

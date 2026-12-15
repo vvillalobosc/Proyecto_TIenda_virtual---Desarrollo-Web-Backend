@@ -1,5 +1,5 @@
-import { tesloApi } from '@/api/tesloApi';
-import type { ProductsResponse } from '@/interfaces/products.response';
+import { tiendaApi } from "@/api/tiendaApi";
+import type { ProductsResponse } from "@/interfaces/products.response";
 
 interface Options {
   limit?: number | string;
@@ -12,11 +12,11 @@ interface Options {
 }
 
 export const getProductsAction = async (
-  options: Options
+  options: Options,
 ): Promise<ProductsResponse> => {
   const { limit, offset, gender, sizes, minPrice, maxPrice, query } = options;
 
-  const { data } = await tesloApi.get<ProductsResponse>('/products', {
+  const { data } = await tiendaApi.get<ProductsResponse>("/products", {
     params: {
       limit,
       offset,
@@ -31,7 +31,7 @@ export const getProductsAction = async (
   const productsWithImageUrls = data.products.map((product) => ({
     ...product,
     images: product.images.map(
-      (image) => `${import.meta.env.VITE_API_URL}/files/product/${image}`
+      (image) => `${import.meta.env.VITE_API_URL}/files/product/${image}`,
     ),
   }));
 

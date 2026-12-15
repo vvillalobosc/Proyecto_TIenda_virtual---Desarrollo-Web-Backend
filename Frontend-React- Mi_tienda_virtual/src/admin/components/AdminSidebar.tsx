@@ -10,6 +10,7 @@ import {
   HelpCircle,
   ChevronLeft,
   ChevronRight,
+  History,
 } from 'lucide-react';
 import { CustomLogo } from '@/components/custom/CustomLogo';
 import { useAuthStore } from '@/auth/store/auth.store';
@@ -17,11 +18,13 @@ import { useAuthStore } from '@/auth/store/auth.store';
 interface SidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
+  onOpenReports: () => void;
 }
 
 export const AdminSidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   onToggle,
+  onOpenReports,
 }) => {
   const { pathname } = useLocation();
   const { user } = useAuthStore();
@@ -29,15 +32,13 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
   const menuItems = [
     { icon: Home, label: 'Dashboard', to: '/admin' },
     { icon: BarChart3, label: 'Productos', to: '/admin/products' },
-    { icon: Users, label: 'Usuarios' },
-    { icon: ShoppingCart, label: 'Ordenes' },
-    { icon: FileText, label: 'Reportes' },
+    { icon: Users, label: 'Usuarios', to: '/admin/users' },
+    { icon: History, label: 'Historial de accesos', to: '/admin/access-logs' },
+    { icon: ShoppingCart, label: 'Ordenes', to: '/admin/orders' },
     { icon: Bell, label: 'Notificaciones' },
     { icon: Settings, label: 'Ajustes' },
     { icon: HelpCircle, label: 'Ayuda' },
   ];
-
-  console.log({ pathname });
 
   const isActiveRoute = (to: string) => {
     // TODO: ajustarlo cuando estemos en la pantalla de producto
@@ -88,6 +89,17 @@ export const AdminSidebar: React.FC<SidebarProps> = ({
               </li>
             );
           })}
+          <li>
+            <button
+              type="button"
+              onClick={onOpenReports}
+              className="flex w-full items-center space-x-3 rounded-lg px-3 py-2 text-left text-gray-600 transition-all duration-200 hover:bg-gray-50 hover:text-gray-900"
+              aria-label="Abrir reportes del negocio"
+            >
+              <FileText size={20} className="flex-shrink-0" />
+              {!isCollapsed && <span className="font-medium">Reportes</span>}
+            </button>
+          </li>
         </ul>
       </nav>
 

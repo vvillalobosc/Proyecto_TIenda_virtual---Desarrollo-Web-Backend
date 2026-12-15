@@ -37,7 +37,7 @@ const useSsl = process.env.STAGE === 'prod' || Boolean(databaseUrl);
         ssl: useSsl ? { rejectUnauthorized: false } : null,
       },
       autoLoadEntities: true,
-      synchronize: true,
+      synchronize: process.env.STAGE !== 'prod',
     }),
 
     ServeStaticModule.forRoot({

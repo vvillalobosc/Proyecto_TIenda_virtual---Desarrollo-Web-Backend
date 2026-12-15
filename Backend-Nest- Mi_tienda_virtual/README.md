@@ -86,6 +86,37 @@ No uses ni compartas tu contraseña normal de correo. Para Gmail, utiliza una co
 
 Swagger contiene la documentación completa de cuerpos, parámetros, respuestas y autenticación.
 
+## Despliegue del backend en Render
+
+El repositorio incluye `Dockerfile` para construir y ejecutar la API. Antes de desplegar:
+
+1. Sube los cambios a la rama de GitHub que conectarás con Render.
+2. En Render, crea **New → Web Service** y conecta el repositorio.
+3. Configura **Runtime: Docker**, **Branch: main** y **Root Directory: `Backend-Nest- Mi_tienda_virtual`**. Usa `./Dockerfile` como Dockerfile path y `.` como Docker context. El Dockerfile compila y arranca la API.
+4. En **Environment → Environment Variables**, agrega:
+
+   | Clave | Valor |
+   | --- | --- |
+   | `STAGE` | `prod` |
+   | `DATABASE_URL` | URL pooled de la rama Neon que usarás |
+   | `JWT_SECRET` | Secreto aleatorio nuevo y largo |
+   | `TRUST_PROXY_HOPS` | `1` |
+   | `TURNSTILE_SECRET_KEY` | Clave secreta de Turnstile |
+   | `HOST_API` | `https://<nombre-del-servicio>.onrender.com/api` |
+   | `FRONTEND_URL` | URL pública del frontend |
+
+   Render inyecta `PORT`; no lo fijes manualmente. `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` y `DB_PASSWORD` no se necesitan cuando `DATABASE_URL` está configurado. No subas el `.env` ni pegues credenciales en el código.
+
+5. Si usarás recuperación de contraseña por correo, agrega también `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM`. Usa credenciales de aplicación del proveedor de correo.
+6. Configura como health check path `/api-json` y crea el servicio. Cuando Render muestre la URL, actualiza `HOST_API` con esa dirección y el sufijo `/api`, guarda y espera el redeploy.
+7. Comprueba `https://<nombre-del-servicio>.onrender.com/api-json`. Para conectar el frontend, configura su `VITE_API_URL` como `https://<nombre-del-servicio>.onrender.com/api` y vuelve a desplegarlo.
+
+La rama Neon `dev` es adecuada solo para una prueba temporal: su política actual la hace caducar después de siete días. La rama predeterminada `production` no tiene todavía el esquema de esta aplicación. Antes de un despliegue permanente, prepara una rama de base de datos duradera y copia/migra a ella el esquema y los datos requeridos. En `STAGE=prod`, TypeORM no sincroniza automáticamente el esquema; aplica los cambios mediante una migración controlada.
+
+El endpoint `GET /api/seed` se bloquea en producción porque elimina y vuelve a crear datos de usuarios y productos. No expongas credenciales ni habilites ese endpoint para poblar la base pública.
+
+Las imágenes ya incluidas en `static/products` se empaquetan con la aplicación, pero las nuevas cargas se guardan en el disco del servicio. El almacenamiento del contenedor no es persistente; configura un disco persistente u object storage antes de depender de imágenes subidas después del despliegue.
+
 ## Seed de desarrollo
 
 `GET /api/seed` vuelve a crear datos de prueba y puede eliminar cambios existentes en la base. Es un endpoint destructivo: úsalo únicamente en desarrollo y nunca en una base con datos que deban conservarse.

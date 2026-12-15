@@ -71,9 +71,3 @@ DB_PORT=5434
 ```
 
 Reinicia el backend después de cambiar `.env`. Si usas PostgreSQL de Docker Compose en vez de Minikube, la configuración habitual es `DB_HOST=localhost` y `DB_PORT=5433`. No uses ambos puertos como si fueran la misma base.
-
-## Datos y persistencia
-
-El volumen de Kubernetes es independiente de `Backend-Nest- Mi_tienda_virtual/postgres`, que pertenece a Docker Compose. Crear PostgreSQL en Kubernetes **no copia automáticamente** los registros de Compose. Si la tarea solo pide demostrar Kubernetes, no necesitas migrar datos. Si sí debes conservar los registros, primero respalda la base de Compose y realiza una restauración controlada en la base destino; conserva el respaldo y la carpeta original.
-
-No elimines el PVC ni el clúster Minikube si necesitas conservar la base de Kubernetes. Este manifiesto es para desarrollo local, no para producción.

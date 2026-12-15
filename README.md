@@ -61,6 +61,17 @@ Edita el archivo `.env`. El template usa `DB_PORT=5432`, pero Docker Compose pub
 
 Si conectas el backend local a PostgreSQL en Minikube mediante `kubectl port-forward`, usa `DB_HOST=127.0.0.1` y `DB_PORT=5434`, y mantén abierto el túnel descrito en la [guía de Kubernetes](./Backend-Nest-%20Mi_tienda_virtual/k8s/README.md).
 
+### Neon
+
+Neon está vinculado a la rama predeterminada `production`. Desde la raíz del repositorio, instala las dependencias de integración y ejecuta el backend con las variables de esa rama:
+
+```powershell
+npm ci
+npm run start:backend:neon
+```
+
+El comando usa `DATABASE_URL` de Neon sin mostrar ni copiar las credenciales al `.env` del backend. Como el backend sincroniza el esquema automáticamente, evita usar la rama `production` para pruebas que puedan modificar el esquema o los datos. Si necesitas un entorno aislado, crea y selecciona una rama de desarrollo con `neon checkout dev --create` antes de iniciar la aplicación; la configuración actual hace que las ramas nuevas caduquen después de siete días.
+
 ### 2. Configurar el frontend
 
 En otra terminal, desde la carpeta raíz:

@@ -39,6 +39,10 @@ kubectl port-forward --namespace klukstore service/postgres 5434:5432
 
 En `.env`, usa `DB_HOST=127.0.0.1` y `DB_PORT=5434`. Mantén abierta la terminal del túnel mientras el backend necesite conectarse. El nombre `postgres` solo resuelve dentro del clúster Kubernetes.
 
+### Neon
+
+El proyecto está vinculado a la rama predeterminada `production`. Desde la raíz del repositorio, ejecuta `npm ci` una vez y luego `npm run start:backend:neon` para iniciar el backend con `DATABASE_URL` de Neon. No copies credenciales manualmente. Como TypeORM sincroniza el esquema automáticamente, crea y selecciona una rama de desarrollo con `neon checkout dev --create` antes de hacer pruebas que puedan modificar datos o estructura; las ramas nuevas caducan después de siete días con la configuración actual.
+
 ### Iniciar el backend
 
 En otra terminal, desde la carpeta del backend:

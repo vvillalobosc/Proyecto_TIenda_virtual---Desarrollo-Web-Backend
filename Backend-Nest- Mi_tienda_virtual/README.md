@@ -111,11 +111,11 @@ El repositorio incluye `Dockerfile` para construir y ejecutar la API. Antes de d
 6. Configura como health check path `/api-json` y crea el servicio. Cuando Render muestre la URL, actualiza `HOST_API` con esa dirección y el sufijo `/api`, guarda y espera el redeploy.
 7. Comprueba `https://<nombre-del-servicio>.onrender.com/api-json`. Para conectar el frontend, configura su `VITE_API_URL` como `https://<nombre-del-servicio>.onrender.com/api` y vuelve a desplegarlo.
 
-La rama Neon `dev` es adecuada solo para una prueba temporal: su política actual la hace caducar después de siete días. La rama predeterminada `production` no tiene todavía el esquema de esta aplicación. Antes de un despliegue permanente, prepara una rama de base de datos duradera y copia/migra a ella el esquema y los datos requeridos. En `STAGE=prod`, TypeORM no sincroniza automáticamente el esquema; aplica los cambios mediante una migración controlada.
+La rama Neon `dev` conserva el esquema y los datos de prueba y no tiene fecha de expiración; `neon.ts` también la crea sin TTL si no existe. Las demás ramas nuevas siguen siendo temporales y caducan después de siete días. Usa la URL pooled de `dev` en Render. La rama predeterminada `production` permanece separada y vacía. En `STAGE=prod`, TypeORM no sincroniza automáticamente el esquema; aplica cambios futuros mediante una migración controlada.
 
 El endpoint `GET /api/seed` se bloquea en producción porque elimina y vuelve a crear datos de usuarios y productos. No expongas credenciales ni habilites ese endpoint para poblar la base pública.
 
-Las imágenes ya incluidas en `static/products` se empaquetan con la aplicación, pero las nuevas cargas se guardan en el disco del servicio. El almacenamiento del contenedor no es persistente; configura un disco persistente u object storage antes de depender de imágenes subidas después del despliegue.
+Las imágenes ya incluidas en `static/products` se empaquetan con la aplicación, pero las nuevas cargas se guardan en `./static/products` y se perderán al reemplazarse el contenedor. La región actual de Neon (`aws-sa-east-1`) no ofrece Neon Object Storage. Para persistir futuras cargas, configura un Render Persistent Disk (plan de pago) y adapta la ruta de cargas; montarlo directamente sobre `static/products` ocultaría las imágenes que vienen dentro de la imagen Docker. Por ahora esta persistencia queda pendiente.
 
 ## Seed de desarrollo
 

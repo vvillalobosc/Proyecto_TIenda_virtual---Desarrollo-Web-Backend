@@ -9,6 +9,9 @@ export default defineConfig({
       // Default branch: no overrides, uses project defaults
       return {};
     }
+    if (!branch.exists && branch.name === "dev") {
+      return {};
+    }
     if (!branch.exists) {
       // New non-default branches: auto-expire
       // Run `neon checkout <name>` to create a new branch with these settings
